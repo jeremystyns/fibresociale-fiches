@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche métier – Éducateur·rice de jeunes enfants (démo)</title>
+<style>
+:root{
+  --accent:#d32f2f; --accent-dark:#a62424; --accent-soft:#fdecec;
+  --ink:#1d1d1f; --muted:#5f6368; --line:#e6e6e9; --bg:#ffffff; --panel:#f7f7f8;
+  --ok:#1e7d3c; --ok-soft:#e8f5ec; --ko:#b3261e; --ko-soft:#fdecea;
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --radius:14px; --max:760px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+/* La fiche défile dans son propre conteneur : elle fonctionne dans une iframe de hauteur fixe */
+.scroller{position:relative;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){.scroller{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px 48px}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;margin:0 0 .5em}
+h2{font-size:1.6rem;margin-top:2.2em;scroll-margin-top:70px}
+h3{font-size:1.15rem}
+p{margin:0 0 1em}
+a{color:var(--accent-dark)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* Barre supérieure */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:var(--max);margin:0 auto;padding:8px 20px;display:flex;align-items:center;gap:12px}
+.topbar-title{flex:1;font-size:.85rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:.85rem;display:flex;align-items:center;gap:6px}
+.progress{height:3px;background:var(--line)}
+.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .1s}
+
+/* Sommaire */
+.toc{position:fixed;inset:0;z-index:30;display:none}
+.toc.open{display:block}
+.toc-bg{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.toc-panel{position:absolute;top:0;right:0;height:100%;width:min(320px,86%);background:#fff;padding:20px;overflow:auto;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
+.toc-panel h3{display:flex;justify-content:space-between;align-items:center}
+.toc-panel ol{padding-left:1.2em;margin:0}
+.toc-panel li{margin:.55em 0}
+.toc-panel a{text-decoration:none;color:var(--ink)}
+.toc-panel a:hover{color:var(--accent)}
+.close{border:0;background:none;font-size:1.5rem;line-height:1;padding:4px 8px}
+
+/* Couverture */
+.cover{background:linear-gradient(135deg,#2b2b2e,#4a2a2a);color:#fff;padding:56px 20px 44px}
+.cover .wrap{padding-bottom:0}
+.kicker{font:600 .75rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.8;margin-bottom:14px}
+.cover h1{font-size:clamp(1.9rem,6vw,2.8rem);margin-bottom:.35em}
+.cover p{opacity:.9;max-width:36em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.demo-note{font-size:.8rem;background:#fff7e0;border:1px solid #f0d98a;border-radius:10px;padding:8px 12px;margin:20px 0 0;color:#5a4a10}
+
+/* Encadré */
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 18px;border-radius:0 var(--radius) var(--radius) 0;margin:1.2em 0}
+.callout strong{display:block;margin-bottom:4px}
+
+/* Vidéo (emplacement) */
+.video{position:relative;aspect-ratio:16/9;background:#222;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:16px;margin:1.2em 0}
+.video .play{width:64px;height:64px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.video small{opacity:.75}
+
+/* Cartes mémo */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:1.2em 0}
+@media (max-width:640px){.cards{grid-template-columns:1fr}}
+.card{display:block;width:100%;perspective:900px;min-height:190px;border:0;padding:0;background:none;text-align:left;color:inherit}
+.card-in{display:block;position:relative;width:100%;height:100%;min-height:190px;transition:transform .5s;transform-style:preserve-3d}
+.card[aria-pressed="true"] .card-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:var(--radius);padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
+.front{background:var(--accent);color:#fff;justify-content:center;align-items:center;text-align:center;font:600 1.15rem/1.3 var(--serif)}
+.front small{font:400 .8rem var(--sans);margin-top:10px}
+.back{background:#fff;border:2px solid var(--accent);transform:rotateY(180deg);font-size:.95rem;overflow:auto}
+
+/* Onglets */
+.tabs{margin:1.2em 0}
+.tablist{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tablist::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;padding:10px 14px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;font-weight:600}
+.tab[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.tabpanel{padding:16px 2px}
+
+/* Image interactive */
+.hotspot-box{position:relative;margin:1.2em 0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+.hotspot-box svg{display:block;width:100%;height:auto}
+.spot{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:var(--accent);color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.spot[aria-expanded="true"]{background:var(--ink)}
+.spot-info{margin-top:10px;min-height:3.2em;background:var(--panel);border-radius:10px;padding:12px 14px;font-size:.95rem}
+
+/* Chronologie */
+.timeline{list-style:none;margin:1.2em 0;padding:0 0 0 22px;border-left:2px solid var(--line)}
+.timeline li{position:relative;margin:0 0 18px;padding-left:8px}
+.timeline li::before{content:"";position:absolute;left:-31px;top:6px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+.timeline time{display:block;font:700 .85rem var(--sans);color:var(--accent)}
+
+/* Accordéon */
+.acc{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:1.2em 0}
+.acc-item+.acc-item{border-top:1px solid var(--line)}
+.acc-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;background:#fff;padding:14px 18px;text-align:left;font-weight:600}
+.acc-btn::after{content:"+";font-size:1.4rem;color:var(--accent);transition:transform .2s}
+.acc-btn[aria-expanded="true"]::after{transform:rotate(45deg)}
+.acc-panel{padding:0 18px 14px}
+
+/* Quiz */
+.quiz{border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:1.2em 0;background:#fff}
+.quiz-label{font:600 .72rem/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--muted);margin-bottom:10px}
+.quiz fieldset{border:0;margin:0;padding:0}
+.quiz legend{font:600 1.1rem/1.35 var(--serif);margin-bottom:12px;padding:0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer}
+.opt input{margin-top:5px;accent-color:var(--accent)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ko{border-color:var(--ko);background:var(--ko-soft)}
+.btn{display:inline-block;border:0;border-radius:999px;background:var(--accent);color:#fff;padding:10px 22px;font-weight:600}
+.btn:hover{background:var(--accent-dark)}
+.btn.ghost{background:none;color:var(--accent);border:2px solid var(--accent)}
+.feedback{margin-top:12px;padding:12px 14px;border-radius:10px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft)}
+.feedback.ko{background:var(--ko-soft)}
+
+/* Continuer */
+.continue{text-align:center;margin:2em 0}
+.hidden{display:none}
+footer{border-top:1px solid var(--line);margin-top:3em;padding-top:16px;font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="scroller" id="scroller">
+
+  <div class="topbar">
+    <div class="topbar-in">
+      <div class="topbar-title">Fiche métier · Éducateur·rice de jeunes enfants</div>
+      <button class="toc-btn" id="tocOpen" aria-haspopup="dialog" aria-controls="toc">☰ Sommaire</button>
+    </div>
+    <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+  </div>
+
+  <header class="cover">
+    <div class="wrap">
+      <div class="kicker">Fiche métier · Petite enfance</div>
+      <h1>Éducateur·rice de jeunes enfants</h1>
+      <p>Accompagner les tout-petits dans leur développement, soutenir les parents, travailler en équipe : découvre un métier plus varié qu'on ne le croit.</p>
+      <div class="chips"><span class="chip">Bac + 3</span><span class="chip">Diplôme d'État</span><span class="chip">Enfants de 0 à 7 ans</span></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="demo-note">Fiche de démonstration, créée pour tester l'intégration sur le site. Contenu à valider par l'équipe pédagogique.</p>
+
+    <h2 id="s1">Le métier en bref</h2>
+    <p>L'éducateur ou l'éducatrice de jeunes enfants (EJE) accompagne des enfants, le plus souvent avant 7 ans. Il ou elle crée un cadre où chaque enfant peut jouer, explorer, apprendre à vivre avec les autres et gagner en autonomie.</p>
+    <div class="callout"><strong>À retenir</strong>Un EJE ne « garde » pas les enfants : il observe, propose des activités pensées pour leur développement et travaille avec les familles.</div>
+
+    <div class="video" role="img" aria-label="Emplacement de la future vidéo d'interview">
+      <div><div class="play" aria-hidden="true">▶</div>Interview d'une EJE en crèche<br><small>Vidéo à venir (tournage prévu)</small></div>
+    </div>
+
+    <h2 id="s2">Ses missions</h2>
+    <p>Touche une carte pour la retourner.</p>
+    <div class="cards">
+      <button class="card" aria-pressed="false"><span class="card-in">
+        <span class="face front">Accompagner l'enfant<small>Touche pour voir</small></span>
+        <span class="face back">Observer chaque enfant, proposer des jeux et des activités adaptés à son âge, l'aider à devenir autonome (manger, s'habiller, exprimer ses émotions).</span>
+      </span></button>
+      <button class="card" aria-pressed="false"><span class="card-in">
+        <span class="face front">Travailler avec les familles<small>Touche pour voir</small></span>
+        <span class="face back">Accueillir les parents chaque jour, échanger sur la journée de l'enfant, les écouter et les soutenir dans leur rôle, sans juger.</span>
+      </span></button>
+      <button class="card" aria-pressed="false"><span class="card-in">
+        <span class="face front">Construire en équipe<small>Touche pour voir</small></span>
+        <span class="face back">Écrire et faire vivre le projet éducatif, coordonner une équipe d'auxiliaires, échanger avec des partenaires (PMI, médecins, assistantes sociales).</span>
+      </span></button>
+    </div>
+
+    <h2 id="s3">Où travaille-t-on ?</h2>
+    <div class="tabs">
+      <div class="tablist" role="tablist" aria-label="Lieux d'exercice">
+        <button class="tab" role="tab" id="t1" aria-selected="true" aria-controls="p1">Crèche</button>
+        <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="p2" tabindex="-1">Protection de l'enfance</button>
+        <button class="tab" role="tab" id="t3" aria-selected="false" aria-controls="p3" tabindex="-1">Autres lieux</button>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="p1" aria-labelledby="t1">C'est le lieu le plus courant : crèches municipales, associatives, d'entreprise, multi-accueils. Avec de l'expérience, on peut en prendre la direction.</div>
+      <div class="tabpanel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>Pouponnières, foyers de l'enfance, services d'accueil d'urgence : on accompagne des enfants séparés de leur famille, avec un fort travail d'équipe.</div>
+      <div class="tabpanel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>Services de PMI, établissements pour enfants en situation de handicap, ludothèques, lieux d'accueil enfants-parents, relais petite enfance…</div>
+    </div>
+
+    <h2 id="s4">Dans la salle de vie</h2>
+    <p>Touche les points pour découvrir comment l'espace est pensé.</p>
+    <div class="hotspot-box">
+      <svg viewBox="0 0 600 340" role="img" aria-label="Schéma d'une salle de vie de crèche">
+        <rect width="600" height="340" fill="#faf6f0"/>
+        <rect x="30" y="30" width="200" height="130" rx="12" fill="#f3d9c7"/>
+        <rect x="370" y="30" width="200" height="110" rx="12" fill="#d7e8d9"/>
+        <circle cx="160" cy="250" r="62" fill="#dfe3f3"/>
+        <rect x="380" y="200" width="180" height="100" rx="12" fill="#f6e6a8"/>
+        <text x="130" y="100" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#6b4b36">Coin repos</text>
+        <text x="470" y="92" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#3e5f43">Coin lecture</text>
+        <text x="160" y="245" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#3b4570"><tspan x="160">Tapis de</tspan><tspan x="160" dy="24">motricité</tspan></text>
+        <text x="470" y="255" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#6b5a12">Table d'activités</text>
+      </svg>
+      <button class="spot" style="left:35.8%;top:13%" aria-expanded="false" data-info="Un coin calme où l'enfant peut se poser quand il en a besoin, sans attendre l'heure de la sieste.">1</button>
+      <button class="spot" style="left:92.5%;top:13%" aria-expanded="false" data-info="Les livres sont à hauteur d'enfant : il choisit lui-même, ce qui développe son autonomie et le langage.">2</button>
+      <button class="spot" style="left:34.2%;top:59%" aria-expanded="false" data-info="Ramper, grimper, rouler : l'EJE aménage l'espace pour que chaque enfant explore à son rythme, en sécurité.">3</button>
+      <button class="spot" style="left:91%;top:63%" aria-expanded="false" data-info="Pâte à modeler, peinture, transvasements : des activités proposées, jamais imposées.">4</button>
+    </div>
+    <div class="spot-info" id="spotInfo" aria-live="polite">Choisis un point sur le schéma.</div>
+
+    <h2 id="s5">Une journée type</h2>
+    <ol class="timeline">
+      <li><time>7 h 30</time>Accueil des enfants et échanges avec les parents.</li>
+      <li><time>9 h 30</time>Temps de jeu libre et activités en petits groupes.</li>
+      <li><time>11 h 30</time>Repas, en accompagnant chaque enfant à son rythme.</li>
+      <li><time>13 h</time>Sieste, rangement, réunion d'équipe ou écrits professionnels.</li>
+      <li><time>16 h 30</time>Goûter, jeux, retrouvailles avec les familles.</li>
+    </ol>
+
+    <h2 id="s6">Ce qu'on dit moins</h2>
+    <p>Un métier passionnant, mais pas toujours facile. Mieux vaut le savoir avant de se lancer.</p>
+    <div class="acc">
+      <div class="acc-item">
+        <button class="acc-btn" aria-expanded="false" aria-controls="a1">La fatigue physique</button>
+        <div class="acc-panel" id="a1" hidden>On est souvent au sol, on porte les enfants, on reste debout longtemps. Il faut prendre soin de son dos.</div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-btn" aria-expanded="false" aria-controls="a2">Le bruit et la vigilance</button>
+        <div class="acc-panel" id="a2" hidden>Un groupe d'enfants, c'est vivant et parfois bruyant. Il faut rester attentif à chacun toute la journée.</div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-btn" aria-expanded="false" aria-controls="a3">Les émotions</button>
+        <div class="acc-panel" id="a3" hidden>On accompagne parfois des familles en difficulté. L'analyse de la pratique et l'équipe aident à prendre du recul.</div>
+      </div>
+    </div>
+
+    <h2 id="s7">Vrai ou faux ?</h2>
+    <div class="quiz" id="quiz">
+      <div class="quiz-label">AUTO-ÉVALUATION</div>
+      <fieldset>
+        <legend>« Un EJE, c'est une nounou avec un diplôme. »</legend>
+        <label class="opt" data-ok="false"><input type="radio" name="q1"> Vrai</label>
+        <label class="opt" data-ok="true"><input type="radio" name="q1"> Faux</label>
+      </fieldset>
+      <button class="btn" id="check">Vérifier la réponse</button>
+      <div class="feedback" id="fb" aria-live="polite"></div>
+    </div>
+
+    <h2 id="s8">Comment devenir EJE ?</h2>
+    <p>Il faut obtenir le <strong>diplôme d'État d'éducateur de jeunes enfants</strong>, préparé en 3 ans dans un établissement de formation en travail social, comme le CRFPE à Lille.</p>
+    <ul>
+      <li>Après le bac, inscription via Parcoursup.</li>
+      <li>En apprentissage ou en formation continue, si tu travailles déjà.</li>
+      <li>Par la validation des acquis de l'expérience (VAE).</li>
+    </ul>
+
+    <div class="continue" id="contWrap"><button class="btn" id="cont">Continuer</button></div>
+    <section class="hidden" id="more" aria-labelledby="s9">
+      <h2 id="s9">Et après ?</h2>
+      <p>Viens rencontrer des étudiants et des professionnels lors d'un atelier ou d'une immersion Fibre Sociale.</p>
+      <button class="btn ghost" id="top">Revenir au début</button>
+    </section>
+
+    <footer>Fibre Sociale · Fiche de démonstration (test d'intégration)</footer>
+  </main>
+</div>
+
+<div class="toc" id="toc" role="dialog" aria-modal="true" aria-label="Sommaire">
+  <div class="toc-bg" data-close></div>
+  <nav class="toc-panel">
+    <h3>Sommaire <button class="close" data-close aria-label="Fermer le sommaire">×</button></h3>
+    <ol id="tocList"></ol>
+  </nav>
+</div>
+
+<script>
+(function(){
+  var sc=document.getElementById('scroller'),bar=document.getElementById('bar');
+  // Défilement limité à la fiche : ne fait pas bouger la page du site autour de l'iframe
+  function goTo(el){sc.scrollTo({top:el.offsetTop-64});}
+  function prog(){var m=sc.scrollHeight-sc.clientHeight;bar.style.width=(m>0?sc.scrollTop/m*100:0)+'%';}
+  sc.addEventListener('scroll',prog,{passive:true});prog();
+
+  // Sommaire construit à partir des titres
+  var toc=document.getElementById('toc'),list=document.getElementById('tocList'),openBtn=document.getElementById('tocOpen');
+  function buildToc(){list.innerHTML='';document.querySelectorAll('main h2').forEach(function(h){
+    if(h.closest('.hidden'))return;
+    var li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent;
+    a.addEventListener('click',function(e){e.preventDefault();closeToc();goTo(h);h.setAttribute('tabindex','-1');h.focus({preventScroll:true});});
+    li.appendChild(a);list.appendChild(li);});}
+  function openToc(){buildToc();toc.classList.add('open');toc.querySelector('.close').focus();}
+  function closeToc(){toc.classList.remove('open');openBtn.focus();}
+  openBtn.addEventListener('click',openToc);
+  toc.querySelectorAll('[data-close]').forEach(function(el){el.addEventListener('click',closeToc);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&toc.classList.contains('open'))closeToc();});
+
+  // Cartes mémo
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('click',function(){
+    c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');});});
+
+  // Onglets (flèches gauche/droite)
+  var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
+  function sel(t){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;
+    document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});t.focus();}
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){sel(t);});
+    t.addEventListener('keydown',function(e){if(e.key==='ArrowRight')sel(tabs[(i+1)%tabs.length]);if(e.key==='ArrowLeft')sel(tabs[(i-1+tabs.length)%tabs.length]);});});
+
+  // Image interactive
+  var info=document.getElementById('spotInfo');
+  document.querySelectorAll('.spot').forEach(function(s){s.addEventListener('click',function(){
+    document.querySelectorAll('.spot').forEach(function(o){o.setAttribute('aria-expanded','false');});
+    s.setAttribute('aria-expanded','true');info.textContent=s.textContent+'. '+s.dataset.info;});});
+
+  // Accordéon
+  document.querySelectorAll('.acc-btn').forEach(function(b){b.addEventListener('click',function(){
+    var open=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!open);
+    document.getElementById(b.getAttribute('aria-controls')).hidden=open;});});
+
+  // Quiz
+  var fb=document.getElementById('fb');
+  document.getElementById('check').addEventListener('click',function(){
+    var opts=document.querySelectorAll('#quiz .opt'),chosen=null;
+    opts.forEach(function(o){o.classList.remove('ok','ko');if(o.querySelector('input').checked)chosen=o;});
+    fb.className='feedback show';
+    if(!chosen){fb.textContent='Choisis une réponse avant de vérifier.';return;}
+    var good=chosen.dataset.ok==='true';chosen.classList.add(good?'ok':'ko');
+    fb.classList.add(good?'ok':'ko');
+    fb.textContent=(good?'Bien vu ! ':'Pas tout à fait. ')+"C'est faux : l'EJE a un diplôme d'État de niveau bac + 3. Il conçoit un projet éducatif, observe le développement de chaque enfant et accompagne les familles.";});
+
+  // Continuer
+  document.getElementById('cont').addEventListener('click',function(){
+    document.getElementById('more').classList.remove('hidden');document.getElementById('contWrap').remove();
+    goTo(document.getElementById('s9'));});
+  document.getElementById('top').addEventListener('click',function(){sc.scrollTop=0;openBtn.focus();});
+})();
+</script>
+</body>
+</html>

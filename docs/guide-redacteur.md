@@ -1,0 +1,24 @@
+# Guide du rédacteur
+
+Tu n'as besoin d'aucun accès au site : tu composes la fiche dans l'éditeur, puis tu transmets un fichier à l'administrateur.
+
+## 1. Composer la fiche
+1. Ouvre l'éditeur. Ton travail s'enregistre automatiquement **dans ton navigateur** (même ordinateur, même navigateur seulement).
+2. À gauche, la liste des **écrans**. « + Ajouter un écran » propose les 11 types (couverture, texte + image, vidéo, cartes mémo, onglets, journée type, image à points, vrai ou faux, « Ce qu'on dit moins », « Et toi ? », pour aller plus loin). Les flèches ↑ ↓ (ou le glisser-déposer) changent l'ordre ; ⧉ duplique ; 🗑 supprime.
+3. Au milieu, le **formulaire** de l'écran choisi. À droite, l'**aperçu** en direct (bouton Mobile / Ordinateur).
+4. Les compteurs de mots sont des **conseils**, pas des blocages. Écris court, avec des mots simples.
+5. Dans un titre, entoure un mot avec des étoiles (`Le métier *en bref*`) pour le souligner en jaune. Dans un texte, `**mot**` met en gras et une ligne commençant par `- ` devient une puce.
+6. L'écran **« Ce qu'on dit moins »** est obligatoire : il montre aussi les difficultés du métier.
+
+## 2. Images et vidéos
+- Image : demande à l'administrateur de la téléverser dans les médias du site, puis colle son adresse. Tu peux aussi intégrer une **petite** illustration directement (le fichier devient plus lourd).
+- Chaque image doit avoir un **texte alternatif** qui la décrit (ou être cochée « décorative »).
+- Vidéo : colle le lien YouTube, Vimeo ou PeerTube. Une **transcription ou un résumé** est obligatoire.
+- Droit à l'image : chaque témoignage filmé nécessite une autorisation signée de droit à l'image et à la voix. L'outil ne la stocke pas.
+
+## 3. Enregistrer, rouvrir, partager
+- **Enregistrer** télécharge un fichier `.json` : c'est ton projet. **Ouvrir…** le recharge, sur n'importe quel ordinateur.
+- Pour travailler à plusieurs, échangez-vous ce fichier (un seul rédacteur à la fois).
+
+## 4. Publier
+Clique sur **Contrôler et exporter**. Corrige les points « À corriger », regarde les « À vérifier », puis télécharge le fichier HTML et transmets-le à l'administrateur avec le titre d'accessibilité indiqué.

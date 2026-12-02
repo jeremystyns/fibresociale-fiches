@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Éditeur de fiches métiers – Fibre Sociale</title>
+<link rel="stylesheet" href="editor/editor.css">
+</head>
+<body>
+<a class="skip" href="#form-h">Aller au formulaire</a>
+<header class="bar">
+  <h1>Fiches métiers <small>Fibre Sociale</small></h1>
+  <div class="name">
+    <label for="meta-name">Nom de la fiche</label>
+    <input id="meta-name" type="text" placeholder="Ex. Éducateur·rice de jeunes enfants">
+  </div>
+  <div class="actions">
+    <button type="button" class="btn sec" id="btn-new">Nouvelle</button>
+    <button type="button" class="btn sec" id="btn-open">Ouvrir…</button>
+    <button type="button" class="btn sec" id="btn-save">Enregistrer</button>
+    <button type="button" class="btn sec" id="btn-example">Exemple</button>
+    <button type="button" class="btn sec" id="btn-settings">Réglages</button>
+    <button type="button" class="btn" id="btn-export">Contrôler et exporter</button>
+  </div>
+  <input type="file" id="file-open" accept=".json,application/json" hidden>
+</header>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+
+<div class="grid">
+  <nav class="col list" aria-label="Écrans de la fiche">
+    <div class="col-head"><h2>Écrans <span id="count" class="muted"></span></h2>
+      <button type="button" class="btn small" id="btn-add">+ Ajouter un écran</button></div>
+    <ol id="screens" class="screens"></ol>
+  </nav>
+  <main class="col formcol"><div id="form" class="form"></div></main>
+  <section class="col prev" aria-labelledby="prev-h">
+    <div class="col-head"><h2 id="prev-h">Aperçu</h2>
+      <fieldset class="seg"><legend class="sr-only">Vue de l’aperçu</legend>
+        <label><input type="radio" name="mode" value="mobile" checked><span>Mobile</span></label>
+        <label><input type="radio" name="mode" value="desktop"><span>Ordinateur</span></label>
+      </fieldset>
+    </div>
+    <div id="preview-pane" class="pane">
+      <div id="frame-fit" class="fit"><iframe id="frame" title="Aperçu de la fiche"></iframe></div>
+    </div>
+    <p id="frame-info" class="help"></p>
+  </section>
+</div>
+
+<dialog id="dlg-add" aria-labelledby="add-h">
+  <h2 id="add-h">Quel type d’écran ajouter ?</h2>
+  <div id="add-types" class="types"></div>
+  <div class="dlg-foot"><button type="button" class="btn sec" data-close>Annuler</button></div>
+</dialog>
+
+<dialog id="dlg-export" aria-labelledby="exp-h">
+  <h2 id="exp-h">Contrôles et export</h2>
+  <p id="exp-summary" class="sum"></p>
+  <div id="exp-checks"></div>
+  <h3>Publier sur le site</h3>
+  <ol class="steps">
+    <li>Télécharge le fichier <strong id="exp-file"></strong> (<span id="exp-size"></span>) ou copie son code.</li>
+    <li>Transmets-le à l’administrateur du site. Dans Wix, il l’ajoute avec l’élément « Intégrer un code » (code HTML) et le colle.</li>
+    <li>Il règle la hauteur de l’élément : <strong><span id="exp-hd"></span> px</strong> sur ordinateur, <strong><span id="exp-hm"></span> px</strong> sur mobile.</li>
+    <li>Il recopie ce titre d’accessibilité dans le champ « Titre » de l’élément :
+      <div class="row"><input id="exp-title" type="text" readonly aria-label="Titre d’accessibilité de l’iframe"><button type="button" class="btn sec small" id="exp-copy-title">Copier</button></div></li>
+  </ol>
+  <div class="row">
+    <button type="button" class="btn" id="exp-download">Télécharger le fichier HTML</button>
+    <button type="button" class="btn sec" id="exp-copy">Copier le code</button>
+  </div>
+  <p id="exp-copy-msg" class="help" role="status" aria-live="polite"></p>
+  <div class="dlg-foot"><button type="button" class="btn sec" data-close>Fermer</button></div>
+</dialog>
+
+<dialog id="dlg-settings" aria-labelledby="set-h">
+  <h2 id="set-h">Réglages de la fiche</h2>
+  <div class="fld"><label for="set-title">Titre d’accessibilité de l’iframe</label>
+    <p class="help">Lu par les lecteurs d’écran. Laisse vide pour utiliser « Fiche métier : nom de la fiche ».</p>
+    <input id="set-title" type="text"></div>
+  <div class="row">
+    <div class="fld mini"><label for="set-hd">Hauteur sur ordinateur (px)</label><input id="set-hd" type="number" min="300" max="2000" step="10"></div>
+    <div class="fld mini"><label for="set-hm">Hauteur sur mobile (px)</label><input id="set-hm" type="number" min="300" max="2000" step="10"></div>
+  </div>
+  <p class="help">Ces hauteurs servent à l’aperçu et sont rappelées à l’administrateur du site, qui les règle dans Wix.</p>
+  <div class="dlg-foot"><button type="button" class="btn sec" data-close>Annuler</button><button type="button" class="btn" id="set-ok">Valider</button></div>
+</dialog>
+
+<script src="runtime/bundle.js"></script>
+<script src="runtime/runtime.js"></script>
+<script src="editor/editor.js"></script>
+</body>
+</html>

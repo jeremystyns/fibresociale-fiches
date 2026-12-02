@@ -1,0 +1,130 @@
+# Éditeur de fiches métiers multimodales – Fibre Sociale
+
+Ce fichier sert de cahier des charges et de mémoire de projet pour Claude Code. Il résume les décisions prises le 2 décembre 2026 après les tests d'intégration sur un site Wix de test.
+
+## Contexte
+
+- Projet FEDER/FSE+ « Fibre Sociale » (P10 Orientation), inter-EFTS en Hauts-de-France. Objectif : rendre visibles et attractifs les métiers du travail social auprès des jeunes.
+- Le site public fibresociale.fr est sous **Wix (éditeur Wix Harmony)**. Seul l'administrateur du site y a accès.
+- Les rédacteurs des fiches (formateurs des EFTS) **n'ont pas d'accès au site**. Ils doivent produire les fiches dans un outil à part, puis transmettre un code que l'administrateur colle dans Wix.
+- Outils écartés : Rise (licence, intégration, linéarité), Genially (complexe, peu responsive), Brusnika Longread Builder (projets supprimés après 72 h, charte non personnalisable, mention de l'éditeur dans l'export).
+
+## Ce qu'on construit
+
+Une application web **autonome** (HTML, CSS et JavaScript, sans serveur, sans compte, sans framework obligatoire) qui permet de :
+
+1. composer une fiche métier en **écrans successifs** (format proche des « stories ») ;
+2. voir un aperçu en direct, en vue mobile et en vue ordinateur ;
+3. enregistrer et rouvrir le projet de fiche (fichier JSON) ;
+4. exporter **un seul fichier HTML autonome**, à coller dans l'élément Wix « Intégrer un code ».
+
+L'outil sera publié avec GitHub Pages. Les rédacteurs l'ouvrent par une simple adresse web.
+
+## Ce que les tests Wix ont établi
+
+- L'élément « Intégrer un code » de Wix place le code dans une **iframe dont la hauteur est fixe** : une valeur réglée à la main pour ordinateur, une autre pour mobile. La largeur suit l'écran.
+- La carte interactive déjà en ligne sur fibresociale.fr fonctionne ainsi : un fichier HTML unique d'environ 150 Ko, sans script externe, dont la mise en page se réorganise selon la largeur.
+- Un premier prototype en page longue (fichier `reference/fiche-eje-demo.html`) s'intègre correctement, mais crée un **double défilement** (la fiche dans la page). D'où le choix du format en écrans.
+- `element.scrollIntoView()` dans l'iframe **fait défiler la page Wix parente**. Il ne faut jamais l'utiliser : faire défiler le conteneur interne avec `scrollTo`.
+- Les cartes mémo en `<button>` doivent être en `display:block; width:100%`, sinon elles s'écrasent sur mobile.
+- Taille du code collé : 22 Ko passent sans problème, 150 Ko aussi (carte). **Limite maximale inconnue, à tester** avant d'intégrer des images en base64.
+
+## Charte graphique (relevée dans le code de la carte interactive du site)
+
+```css
+:root{
+  --blue:#3425ff;        /* couleur principale */
+  --ink:#201b4c;         /* texte */
+  --muted:#69647d;       /* texte secondaire */
+  --lav:#eae7ff;         /* fonds de panneaux */
+  --line:#d9d4f5;        /* bordures */
+  --orange:#ffb52d;      /* = --gold, soulignement des titres */
+  --peach:#ff914d;
+  --gold-pale:#fff2d1; --peach-pale:#ffebdf; --warm-ink:#814316;
+  --paper:#fff;
+  --font:"Poppins","Century Gothic",Arial,sans-serif;
+}
+```
+
+- Titres : Poppins 900, interlettrage négatif (environ -1.35px à 30px), bleu.
+- Soulignement jaune façon coup de feutre sous un mot du titre.
+- Boutons : coins arrondis de 9px, fond bleu, **ombre « dure » lavande décalée** (`2px 3px 0 0 #bcb3fc`).
+- Grands panneaux lavande aux coins très arrondis, boutons secondaires blancs à bordure lavande.
+- La carte ne charge pas Poppins depuis Internet. Décision à prendre : police système de repli ou Poppins intégrée en base64 (attention au poids ; pas de Google Fonts en appel direct, pour le RGPD).
+
+## Format de la fiche exportée
+
+- Cadre de hauteur fixe par type d'écran. Hauteurs de départ à valider en test : **ordinateur 640px, mobile 640px** (l'administrateur les règle une fois pour toutes).
+- La fiche ne défile pas : on passe d'un écran à l'autre.
+- Navigation : bouton « Continuer », flèches gauche et droite, glissement du doigt, touches fléchées du clavier, **menu hamburger** en haut à droite listant tous les écrans (navigation libre, pour éviter la linéarité reprochée à Rise), pastilles ou compteur « 3 / 10 ».
+- Mise en page adaptative : sur ordinateur, média à gauche et texte à droite ; sur mobile, média en haut et texte en dessous.
+- **Repli accessibilité** : si le contenu d'un écran dépasse (texte agrandi à 200 %, petit écran), l'écran défile en interne. Le contenu ne doit jamais être coupé.
+
+## Écrans types (version 1)
+
+| Écran | Champs | Limites indicatives |
+|---|---|---|
+| Couverture | intitulé du métier, accroche, 3 étiquettes (niveau, durée, public), image | accroche ≤ 25 mots |
+| Texte + image | titre, texte, image, encadré « À retenir » facultatif | texte ≤ 60 mots |
+| Vidéo | titre, lien YouTube (nocookie), Vimeo ou PeerTube, transcription ou résumé obligatoire | |
+| Cartes mémo | titre, 2 à 4 cartes (recto, verso) | verso ≤ 30 mots |
+| Onglets / lieux | titre, 2 à 4 onglets (nom, texte) | ≤ 40 mots par onglet |
+| Journée type | titre, 3 à 6 étapes (heure, texte) | ≤ 15 mots par étape |
+| Image à points | image, 2 à 5 points (position, texte) | ≤ 30 mots par point |
+| Vrai ou faux / quiz | affirmation ou question, 2 à 4 réponses, bonne réponse, explication | explication ≤ 40 mots |
+| « Ce qu'on dit moins » | réalités difficiles du métier (accordéon) | obligatoire dans chaque fiche, pour ne pas idéaliser le métier |
+| « Et toi ? » | question de réflexion, sans réponse attendue | |
+| Pour aller plus loin | formation, lien Parcoursup, contacts, ateliers et immersions Fibre Sociale | |
+
+Les limites de mots sont des alertes, pas des blocages.
+
+## Fonctions de l'éditeur (version 1)
+
+- Ajouter, supprimer, dupliquer et réordonner des écrans.
+- Formulaire par écran avec compteur de mots et alertes.
+- Aperçu en direct avec bascule mobile / ordinateur, aux hauteurs cibles.
+- Sauvegarde automatique dans le navigateur, plus enregistrement et ouverture d'un fichier projet `.json`.
+- Export d'un fichier HTML unique, avec le titre d'accessibilité de l'iframe à recopier dans Wix.
+- Contrôles avant export : texte alternatif présent pour chaque image, résumé ou transcription pour chaque vidéo, écran « Ce qu'on dit moins » présent, écrans trop chargés signalés.
+
+## Accessibilité (RGAA / WCAG 2.2 AA visé)
+
+- Navigation complète au clavier, focus visible, ordre logique.
+- Changement d'écran annoncé (`aria-live`) et focus placé sur le titre de l'écran.
+- Onglets, accordéons et menu avec les rôles et attributs ARIA adaptés.
+- Contraste vérifié (attention au texte blanc sur fond coloré).
+- `prefers-reduced-motion` respecté : pas d'animation de glissement si l'utilisateur l'a désactivée.
+- Langue `fr`, langage simple, pas de jargon institutionnel.
+
+## Médias
+
+- Images : téléversées dans les médias du site Wix par l'administrateur, et appelées par leur adresse. Base64 seulement pour de petites illustrations, après test de la limite de taille.
+- Vidéos : lecteur externe intégré. Le plein écran peut être bloqué par l'iframe Wix : à tester.
+- Droits : chaque témoignage filmé doit avoir une autorisation de droit à l'image et à la voix signée. L'outil peut afficher un rappel, il ne stocke aucune autorisation.
+
+## Hors périmètre de la version 1
+
+- Export SCORM (prévu plus tard, pour Moodle).
+- Statistiques d'usage.
+- Édition à plusieurs en temps réel (on s'échange les fichiers projet).
+
+## Organisation du dépôt proposée
+
+```
+/index.html            l'éditeur (publié par GitHub Pages)
+/runtime/              gabarit de la fiche exportée (HTML, CSS, JS)
+/examples/fiche-eje.json   fiche exemple
+/reference/fiche-eje-demo.html   premier prototype en page longue (test Wix du 2/12/2026)
+/docs/guide-redacteur.md         mode d'emploi pour les rédacteurs
+/docs/guide-administrateur.md    réglages Wix (hauteurs, titre d'accessibilité)
+```
+
+Les fichiers projet des vraies fiches ne vont **pas** dans le dépôt public : ils restent dans l'espace partagé du projet, tant que les contenus et les droits ne sont pas validés.
+
+## Critères de recette du prototype
+
+1. Une rédactrice sans compétence technique crée la fiche EJE complète en moins d'une heure.
+2. Le fichier exporté, collé dans Wix, s'affiche sans coupure ni double défilement à 375px et à 1280px de large.
+3. Toutes les interactions fonctionnent au doigt, à la souris et au clavier.
+4. Un clic dans le menu ou sur « Continuer » ne fait jamais bouger la page Wix autour.
+5. Le projet enregistré se rouvre à l'identique dans un autre navigateur.
