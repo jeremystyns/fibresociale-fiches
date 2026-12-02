@@ -17,7 +17,7 @@ Tu n'as besoin d'aucun accès au site : tu composes la fiche dans l'éditeur, pu
 ## 2. Images et vidéos
 - Image : demande à l'administrateur de la téléverser dans les médias du site, puis colle son adresse. Tu peux aussi intégrer une **petite** illustration directement (le fichier devient plus lourd).
 - Chaque image doit avoir un **texte alternatif** qui la décrit (ou être cochée « décorative »).
-- Vidéo (de tout type : témoignage, reportage, animation…) : colle le lien YouTube, Vimeo ou PeerTube. Une **transcription ou un résumé** est obligatoire.
+- Vidéo (de tout type : témoignage, reportage, animation…) : colle le **code d'intégration** donné par la plateforme (sur YouTube : Partager › Intégrer ; sur Vimeo, PeerTube, Dailymotion ou un autre hébergeur : bouton « Intégrer »). Il commence par `<iframe`. Une transcription ou un résumé est obligatoire.
 - Droit à l'image : chaque témoignage filmé nécessite une autorisation signée de droit à l'image et à la voix. L'outil ne la stocke pas.
 
 ## 3. Enregistrer, rouvrir, partager

@@ -68,7 +68,7 @@
       blank: function () { return { title: '', url: '', transcript: '' }; },
       fields: [
         { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
-        { k: 'url', label: 'Lien de la vidéo', type: 'text', kind: 'video', help: 'Lien YouTube, Vimeo ou PeerTube (https://…). Laisse vide si la vidéo n’est pas encore prête : un emplacement « Vidéo à venir » s’affichera.' },
+        { k: 'url', label: 'Code d’intégration de la vidéo', type: 'textarea', rows: 4, kind: 'video', placeholder: '<iframe src="https://…" …></iframe>', help: 'Colle le code d’intégration fourni par la plateforme où se trouve la vidéo (YouTube : Partager › Intégrer ; Vimeo, PeerTube, Dailymotion, etc. : bouton « Intégrer »). Tout hébergeur est accepté. Laisse vide si la vidéo n’est pas encore prête : un emplacement « Vidéo à venir » s’affichera.' },
         { k: 'transcript', label: 'Transcription ou résumé (obligatoire)', type: 'textarea', rows: 6, help: 'Indispensable pour les personnes sourdes ou malentendantes. Rappel : si des personnes apparaissent ou parlent dans la vidéo, il faut leur autorisation signée de droit à l’image et à la voix (elle n’est pas stockée ici).' }]
     },
     cartes: {
@@ -384,7 +384,7 @@
   /* ---------- Champs de formulaire ---------- */
   function fText(f, obj) {
     var id = 'f' + (++fid), wrap = h('div', { class: 'fld' });
-    var inp = h(f.type === 'textarea' ? 'textarea' : 'input', { id: id, rows: f.type === 'textarea' ? (f.rows || 3) : null, type: f.type === 'textarea' ? null : 'text' });
+    var inp = h(f.type === 'textarea' ? 'textarea' : 'input', { id: id, rows: f.type === 'textarea' ? (f.rows || 3) : null, type: f.type === 'textarea' ? null : 'text', placeholder: f.placeholder || null, spellcheck: f.kind === 'video' ? 'false' : null });
     inp.value = obj[f.k] || '';
     var desc = [], help = f.help ? h('p', { class: 'help', id: id + 'h', text: f.help }) : null, cnt = null, vmsg = null;
     if (help) desc.push(id + 'h');
@@ -402,8 +402,8 @@
         cnt.classList.toggle('over', over);
       }
       if (vmsg) {
-        var v = inp.value.trim(), e = v && RT.embedUrl(v);
-        vmsg.textContent = !v ? '' : e ? 'Lien reconnu : ' + e.kind + '.' : 'Lien non reconnu. Colle l’adresse complète (https://…) d’une vidéo YouTube, Vimeo ou PeerTube.';
+        var v = inp.value.trim(), e = v && RT.parseEmbed(v);
+        vmsg.textContent = !v ? '' : e ? 'Code reconnu : vidéo ' + e.kind + (e.ar < 1 ? ' (format vertical)' : '') + '.' : 'Code non reconnu. Colle le code d’intégration complet (il commence par <iframe…>) ; l’adresse du lecteur doit commencer par https://.';
         vmsg.classList.toggle('over', !!v && !e);
       }
     }
@@ -1165,8 +1165,8 @@
       if (s.type === 'points') (s.points || []).forEach(function (p, k) { if (!String(p.text).trim()) P('error', i, n + ' : le texte du point ' + (k + 1) + ' est vide.'); });
       if (s.type === 'video') {
         if (!String(s.transcript || '').trim()) P('error', i, n + ' : il manque la transcription ou le résumé de la vidéo.');
-        if (!String(s.url || '').trim()) P('warn', i, n + ' : aucun lien vidéo, l’emplacement « Vidéo à venir » sera affiché.');
-        else if (!RT.embedUrl(s.url)) P('error', i, n + ' : le lien vidéo n’est pas reconnu (YouTube, Vimeo ou PeerTube).');
+        if (!String(s.url || '').trim()) P('warn', i, n + ' : aucun code d’intégration vidéo, l’emplacement « Vidéo à venir » sera affiché.');
+        else if (!RT.parseEmbed(s.url)) P('error', i, n + ' : le code d’intégration de la vidéo n’est pas reconnu (colle le code complet, qui commence par <iframe…>).');
         else P('info', i, n + ' : si des personnes apparaissent dans la vidéo, vérifie que leur autorisation de droit à l’image et à la voix est signée.');
       }
       if (s.type === 'quiz') {

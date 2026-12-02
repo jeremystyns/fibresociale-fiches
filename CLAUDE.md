@@ -84,7 +84,7 @@ Seules la couverture et l'écran des chapitres sont obligatoires ; aucun autre t
 | Texte + image | titre, texte, image, encadré « À retenir » facultatif | texte ≤ 60 mots |
 | Liste à puces | titre, introduction, 1 à 10 éléments (puces ou numérotée), image facultative | ≤ 25 mots par élément |
 | Citation | titre facultatif, extrait de témoignage, prénom, fonction, portrait facultatif | citation ≤ 60 mots |
-| Vidéo (tout type) | titre, lien YouTube (nocookie), Vimeo ou PeerTube, transcription ou résumé obligatoire | |
+| Vidéo (tout type) | titre, **code d'intégration** (iframe) collé depuis n'importe quelle plateforme (YouTube, Vimeo, PeerTube, Dailymotion, hébergeur propre…) ; un simple lien YouTube, Vimeo ou PeerTube reste accepté ; transcription ou résumé obligatoire | |
 | Carrousel d'images | 2 à 10 images (texte alternatif, légende facultative), par ex. une courte BD | légende ≤ 30 mots |
 | Cartes mémo | titre, 2 à 4 cartes (recto, verso) | verso ≤ 30 mots |
 | Onglets | titre, 2 à 4 onglets (nom, texte) ; flèches discrètes si les onglets dépassent | ≤ 40 mots par onglet |
@@ -124,7 +124,7 @@ Identifiants internes conservés pour la compatibilité des fichiers projet : `j
 ## Médias
 
 - Images : téléversées dans les médias du site Wix par l'administrateur, et appelées par leur adresse. Base64 seulement pour de petites illustrations, après test de la limite de taille.
-- Vidéos : lecteur externe intégré. Le plein écran peut être bloqué par l'iframe Wix : à tester.
+- Vidéos : lecteur externe intégré à partir du **code d'intégration** collé par l'auteur. Seuls l'adresse https du lecteur, la taille (pour le format, y compris vertical) et le titre sont retenus ; le lecteur est reconstruit avec un `sandbox` (sans navigation de la page) et un `referrerpolicy` ; YouTube est passé en version sans cookies (youtube-nocookie.com). Un lien « Si la vidéo ne s'affiche pas, l'ouvrir dans un nouvel onglet » est affiché sous le lecteur. Erreur YouTube « Erreur de configuration du lecteur » (153) : la page qui intègre n'a pas d'adresse web (fichier ouvert en local) ; elle n'apparaît pas une fois la fiche en ligne. Le plein écran peut être bloqué par l'iframe Wix : à tester.
 - Droits : chaque témoignage filmé doit avoir une autorisation de droit à l'image et à la voix signée. L'outil peut afficher un rappel, il ne stocke aucune autorisation.
 
 ## Hors périmètre de la version 1

@@ -98,7 +98,38 @@
     return null;
   }
 
-  window.FSRuntime = { embedUrl: embedUrl, labels: LABELS };
+  /* Code d'intégration collé par l'auteur (n'importe quelle plateforme) ou simple lien YouTube / Vimeo / PeerTube.
+     On n'en retient que l'adresse https du lecteur, la taille et le titre : le lecteur est ensuite reconstruit ici, jamais recopié tel quel. */
+  function parseEmbed(raw) {
+    raw = String(raw == null ? '' : raw).trim();
+    if (!raw) return null;
+    var src = '', w = 0, h = 0, ttl = '';
+    if (/<iframe/i.test(raw)) {
+      var t = document.createElement('template'); t.innerHTML = raw;
+      var f = t.content.querySelector('iframe'); if (!f) return null;
+      src = (f.getAttribute('src') || '').trim();
+      if (/^\/\//.test(src)) src = 'https:' + src;
+      var aw = f.getAttribute('width') || '', ah = f.getAttribute('height') || '';
+      if (!/%/.test(aw + ah)) { w = parseFloat(aw) || 0; h = parseFloat(ah) || 0; }
+      ttl = (f.getAttribute('title') || '').trim();
+    } else {
+      var e = embedUrl(raw); if (!e) return null; src = e.src;
+    }
+    var u; try { u = new URL(src); } catch (x) { return null; }
+    if (u.protocol !== 'https:') return null;
+    var host = u.hostname.replace(/^www\./, ''), kind = host, link = u.href, m;
+    if ((host === 'youtube.com' || host === 'youtube-nocookie.com') && (m = u.pathname.match(/^\/embed\/([\w-]{6,})/))) {
+      u.hostname = 'www.youtube-nocookie.com'; kind = 'YouTube'; link = 'https://www.youtube.com/watch?v=' + m[1];
+    } else if (host === 'player.vimeo.com' && (m = u.pathname.match(/\/video\/(\d+)/))) {
+      if (!u.searchParams.has('dnt')) u.searchParams.set('dnt', '1');
+      kind = 'Vimeo'; link = 'https://vimeo.com/' + m[1];
+    } else if (host === 'dailymotion.com' || host === 'geo.dailymotion.com') kind = 'Dailymotion';
+    var ar = w > 0 && h > 0 ? w / h : 16 / 9;
+    if (ar < 0.4 || ar > 3) ar = 16 / 9;
+    return { src: u.href, kind: kind, ar: ar, title: ttl, link: link };
+  }
+
+  window.FSRuntime = { embedUrl: embedUrl, parseEmbed: parseEmbed, labels: LABELS };
 
   var dataEl = document.getElementById('fiche-data');
   var root = document.getElementById('fs');
@@ -163,8 +194,11 @@
         (s.retenir ? '<aside class="callout"><strong>À retenir</strong>' + rich(s.retenir) + '</aside>' : ''));
     },
     video: function (s) {
-      var e = embedUrl(s.url), box;
-      if (e) box = '<div class="video"><iframe src="' + esc(e.src) + '" title="' + esc('Vidéo ' + e.kind + ' : ' + plain(s.title)) + '" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+      var e = parseEmbed(s.url), box;
+      if (e) box = '<div class="video" style="--ar:' + e.ar.toFixed(4) + '"><iframe src="' + esc(e.src) + '" title="' + esc(e.title || ('Vidéo ' + e.kind + ' : ' + plain(s.title))) +
+        '" allow="fullscreen; picture-in-picture; autoplay; encrypted-media; accelerometer; gyroscope; clipboard-write; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" ' +
+        'sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"></iframe></div>' +
+        '<p class="hint vid-link"><a href="' + esc(e.link) + '" target="_blank" rel="noopener noreferrer">Si la vidéo ne s’affiche pas, l’ouvrir dans un nouvel onglet<span class="sr-only"> (' + esc(e.kind) + ')</span></a></p>';
       else box = '<div class="video ph" role="img" aria-label="Vidéo à venir"><div><span aria-hidden="true">▶</span>Vidéo à venir</div></div>';
       return '<div class="vid">' + head(s) + box +
         (s.transcript ? '<details class="tr"><summary>Lire la transcription ou le résumé</summary><div class="in">' + rich(s.transcript) + '</div></details>' : '') + '</div>';
