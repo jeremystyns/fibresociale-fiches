@@ -73,7 +73,7 @@ Source : design system « Fibre Sociale — P10 Orientation » (artifact claude.
 - **Contenu repris** : couverture (rubrique, titre, accroche, étiquettes), puis chaque chapitre (sans temps de lecture) et ses écrans en texte structuré. **Non repris** : écrans vidéo, image à points, carrousel sans légende.
   - **Cartes mémo** : une ligne par carte, recto à gauche et verso à droite.
   - **Onglets** : un sous-titre (nom de l'onglet) suivi de son paragraphe.
-  - **Quiz** : toujours la bonne réponse et son explication ; en plus « Ta réponse » si le jeune a répondu.
+  - **Quiz** : pour chaque question, toujours la bonne réponse et son explication ; en plus « Ta réponse » si le jeune a répondu.
   - **Tri de cartes** : si le tri est fait, le résultat (cartes gardées et écartées) et le message final ; sinon, simplement la liste des cartes proposées.
   - **Test de profil** : uniquement le résultat, et seulement s'il a été fait (sinon l'écran n'apparaît pas).
   - **Liste à cocher** : cases cochées ou non. Autres écrans : leur texte (citation, frise, accordéon, dialogue, listes, « pour aller plus loin » avec adresses en clair, pistes de réflexion avec lignes « Mes notes »).
@@ -108,8 +108,8 @@ Seules la couverture et l'écran des chapitres sont obligatoires ; aucun autre t
 | Image à points | image, 2 à 5 points (position, texte) | ≤ 30 mots par point |
 | Dialogue | deux personnages, 2 à 14 répliques en bulles | ≤ 30 mots par réplique |
 | Accordéon | titre, introduction, 1 à 8 sections qui s'ouvrent (ex. « Ce qu'on dit moins ») | ≤ 40 mots par section |
-| Vrai ou faux / quiz | affirmation ou question, 2 à 4 réponses, bonne réponse, explication | explication ≤ 40 mots |
-| Questionnaire (profils) | 2 à 12 questions, 2 profils par défaut (4 maximum) ; chaque profil ajouté ou retiré ajoute ou retire automatiquement une réponse dans toutes les questions (seul le dernier profil est supprimable) ; réponses mélangées pour le jeune ; retour du profil majoritaire (ex æquo : plusieurs retours) | retour ≤ 60 mots |
+| Vrai ou faux / quiz | **série de 1 à 10 questions** dans un même écran (évite de multiplier les écrans quiz) : chacune a une affirmation ou question, 2 à 4 réponses, bonne réponse, explication ; un clic sur une réponse la valide (pas de bouton « Vérifier ») ; avec plusieurs questions, passage à la suivante par un bouton puis score final. Anciens fichiers (une question dans l'écran) migrés en `questions[]` | explication ≤ 40 mots |
+| Questionnaire (profils) | 2 à 12 questions, 2 profils par défaut (4 maximum) ; chaque profil ajouté ou retiré ajoute ou retire automatiquement une réponse dans toutes les questions (seul le dernier profil est supprimable) ; réponses mélangées pour le jeune ; **un clic sur une réponse la valide et passe à la question suivante** (pas de bouton « Suivant » ni « Valider », seulement un lien discret « Revenir à la question précédente ») ; retour du profil majoritaire (ex æquo : plusieurs retours) | retour ≤ 60 mots |
 | Liste à cocher | consigne, 2 à 12 propositions, sans encadré ni bouton ; les cases cochées sont enregistrées automatiquement dans le navigateur du lecteur (localStorage, rien n'est envoyé) | ≤ 15 mots par proposition |
 | Cartes à trier (swipe) | titre, description, 3 à 12 cartes, intitulés des deux boutons : celui de gauche « je garde » puis celui de droite « je ne garde pas » (glisser à gauche = garder, à droite = écarter ; boutons et flèches clavier en alternative). À la fin : liste des cartes gardées (bandeaux horizontaux fins), puis feedback : au moins une carte gardée = message positif, aucune = message de réorientation (exploration d'autres métiers, « une qualité peut s'acquérir ») | ≤ 20 mots par carte, messages ≤ 60 mots |
 | Pistes de réflexion | question de réflexion, pistes, sans réponse attendue | |

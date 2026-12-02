@@ -125,8 +125,12 @@ function complete(d) {
       const def = SCREENS[s.type], sw = `${cw} · écran ${si + 1}` + (def ? ` (${def.label})` : '');
       if (!def) { E(sw, `type d’écran inconnu : ${JSON.stringify(s.type)} (types : ${Object.keys(SCREENS).join(', ')})`); return; }
       s.id = s.id || uid();
+      if (s.type === 'quiz' && !Array.isArray(s.questions) && (s.question != null || s.answers)) {   // ancienne forme : une seule question dans l'écran
+        s.questions = [{ question: s.question, answers: s.answers, correct: s.correct, explanation: s.explanation }];
+        delete s.question; delete s.answers; delete s.correct; delete s.explanation; fixes.push(sw + ' : question unique convertie en série (« questions »)');
+      }
       applyFields(def.fields, s, sw);
-      if (s.type === 'quiz' && Array.isArray(s.answers) && (s.correct < 0 || s.correct >= s.answers.length)) E(sw, `« correct » : index de la bonne réponse entre 0 et ${s.answers.length - 1}`);
+      if (s.type === 'quiz') (s.questions || []).forEach((q, i) => { if (Array.isArray(q.answers) && (q.correct < 0 || q.correct >= q.answers.length)) E(sw, `question ${i + 1} · « correct » : index de la bonne réponse entre 0 et ${q.answers.length - 1}`); });
       if (s.type === 'qcm') {
         const np = (s.profiles || []).length, K = ['a', 'b', 'c', 'd'];
         (s.questions || []).forEach((q, i) => { for (let j = 0; j < np; j++) if (!String(q[K[j]] || '').trim()) E(sw, `question ${i + 1} : la réponse « ${K[j]} » (profil ${String.fromCharCode(65 + j)}) est vide — il faut autant de réponses que de profils (${np})`); });

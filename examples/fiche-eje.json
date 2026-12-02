@@ -195,14 +195,18 @@
         {
           "id": "ex9",
           "title": "Vrai ou <mark>faux</mark> ?",
-          "question": "« Un EJE, c’est une nounou avec un diplôme. »",
-          "answers": [
-            "Vrai",
-            "Faux"
-          ],
-          "correct": 1,
-          "explanation": "L'EJE a un diplôme d'État de niveau bac + 3. Il conçoit un projet éducatif, observe le développement de chaque enfant et accompagne les familles.",
-          "type": "quiz"
+          "type": "quiz",
+          "questions": [
+            {
+              "question": "« Un EJE, c’est une nounou avec un diplôme. »",
+              "answers": [
+                "Vrai",
+                "Faux"
+              ],
+              "correct": 1,
+              "explanation": "L'EJE a un diplôme d'État de niveau bac + 3. Il conçoit un projet éducatif, observe le développement de chaque enfant et accompagne les familles."
+            }
+          ]
         },
         {
           "id": "ex12",

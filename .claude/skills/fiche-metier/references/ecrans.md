@@ -106,11 +106,13 @@ Tous ont `"type"` et `"title"` (riche, obligatoire sauf `citation`). Un mot du t
 ```
 1 à 8 sections ; `title` brut court ; `text` riche ≤ 40 mots. Recommandé dans chaque fiche pour ne pas idéaliser le métier (non obligatoire).
 
-### `quiz` — vrai ou faux / quiz
+### `quiz` — vrai ou faux / série de questions
 ```json
-{ "type": "quiz", "title": "Vrai ou <mark>faux</mark> ?", "question": "« Un EJE, c’est une nounou avec un diplôme. »", "answers": ["Vrai", "Faux"], "correct": 1, "explanation": "L’EJE a un diplôme d’État de niveau bac + 3…" }
+{ "type": "quiz", "title": "Vrai ou <mark>faux</mark> ?", "questions": [
+  { "question": "« Un EJE, c’est une nounou avec un diplôme. »", "answers": ["Vrai", "Faux"], "correct": 1, "explanation": "L’EJE a un diplôme d’État de niveau bac + 3…" },
+  { "question": "Un EJE travaille uniquement en crèche.", "answers": ["Vrai", "Faux"], "correct": 1, "explanation": "…" } ] }
 ```
-2 à 4 réponses (brut) ; `correct` = **index à partir de 0** de la bonne réponse ; `explication` ≤ 40 mots, affichée après vérification.
+1 à 10 questions **dans un seul écran** : à privilégier plutôt que plusieurs écrans quiz à la suite, qui alourdissent le menu du chapitre. Une question : elle s'affiche seule. Plusieurs : le jeune les enchaîne puis voit son score. Par question : 2 à 4 `answers` (brut) ; `correct` = **index à partir de 0** ; `explanation` ≤ 40 mots. Un clic sur une réponse la valide aussitôt (pas de bouton « Vérifier »). L'ancienne forme (`question`/`answers`/`correct` directement dans l'écran) est convertie automatiquement.
 
 ### `qcm` — questionnaire de profils
 ```json
@@ -118,7 +120,7 @@ Tous ont `"type"` et `"title"` (riche, obligatoire sauf `citation`). Un mot du t
   "profiles": [ { "name": "Plutôt à l’écoute", "feedback": "Tu aimes comprendre…" }, { "name": "Plutôt dans l’action", "feedback": "…" } ],
   "questions": [ { "question": "Face à un conflit, tu…", "a": "écoutes chacun", "b": "proposes une solution" } ] }
 ```
-2 à 4 `profiles` (A, B, C, D dans l'ordre) ; 2 à 12 `questions`. **Chaque question a autant de réponses que de profils** : 2 profils → `a`, `b` ; 3 profils → `a`, `b`, `c` ; 4 → `a` à `d`. La réponse `a` compte pour le profil A, etc. (les réponses sont mélangées pour le jeune). Réponses brèves (≤ 20 mots). Retour de profil ≤ 60 mots, bienveillant.
+2 à 4 `profiles` (A, B, C, D dans l'ordre) ; 2 à 12 `questions`. **Chaque question a autant de réponses que de profils** : 2 profils → `a`, `b` ; 3 profils → `a`, `b`, `c` ; 4 → `a` à `d`. La réponse `a` compte pour le profil A, etc. (les réponses sont mélangées pour le jeune ; un clic sur une réponse la valide et passe à la question suivante). Réponses brèves (≤ 20 mots). Retour de profil ≤ 60 mots, bienveillant.
 
 ### `coche` — liste à cocher
 ```json

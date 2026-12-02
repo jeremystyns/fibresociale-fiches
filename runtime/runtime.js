@@ -170,6 +170,11 @@
   function persist(s, v) {
     try { window.localStorage.setItem('fs:' + (meta.name || 'fiche') + ':' + key(s), JSON.stringify(v)); } catch (e) { }
   }
+  // Questions d'un quiz (les anciens fichiers n'avaient qu'une question dans l'écran)
+  function quizQs(s) {
+    if (Array.isArray(s.questions)) return s.questions;
+    return s.question != null || s.answers ? [{ question: s.question, answers: s.answers, correct: s.correct, explanation: s.explanation }] : [];
+  }
   // Profil(s) majoritaire(s) d'un questionnaire (plusieurs en cas d'égalité)
   function qcmWinners(profs, ans) {
     var c = profs.map(function () { return 0; }), win = [];
@@ -246,11 +251,7 @@
         (src ? '' : '<ol>' + pts.map(function (p) { return '<li>' + inline(p.text) + '</li>'; }).join('') + '</ol>') + '</div></div>';
     },
     quiz: function (s) {
-      var ans = Array.isArray(s.answers) ? s.answers : [];
-      return head(s) + '<fieldset class="quiz"><legend>' + inline(s.question) + '</legend>' + ans.map(function (a, i) {
-        return '<label class="opt" data-i="' + i + '"><input type="radio" name="q" value="' + i + '"><span>' + esc(a) + '</span></label>';
-      }).join('') + '<button type="button" class="btn" id="qcheck">Vérifier ma réponse</button>' +
-        '<div class="feedback" id="qfb" aria-live="polite"></div></fieldset>';
+      return head(s) + '<div class="qbox" id="quiz"></div>';
     },
     moins: function (s) {
       return head(s) + (s.intro ? rich(s.intro) : '') + '<div class="acc">' + items(s).map(function (t, i) {
@@ -392,26 +393,51 @@
       });
     },
     quiz: function (el, s) {
-      var m = M(s), fb = el.querySelector('#qfb'), opts = el.querySelectorAll('.opt'), ci = +s.correct || 0;
-      function verify() {
-        var chosen = null;
-        opts.forEach(function (o) { o.classList.remove('ok', 'ko'); if (o.querySelector('input').checked) chosen = o; });
-        if (!chosen) { fb.className = 'feedback info'; fb.textContent = 'Choisis une réponse avant de vérifier.'; return false; }
-        var good = +chosen.dataset.i === ci;
-        chosen.classList.add(good ? 'ok' : 'ko');
-        if (!good) opts[ci].classList.add('ok');
-        fb.className = 'feedback ' + (good ? 'ok' : 'ko');
-        fb.innerHTML = esc(good ? 'Bien vu ! ' : 'Pas tout à fait. La bonne réponse est : « ' + (s.answers[ci] || '') + ' ». ') + san(s.explanation || '');
-        return true;
+      var box = el.querySelector('#quiz'), qs = quizQs(s), m = M(s), n = qs.length;
+      if (!n) { box.innerHTML = '<p class="hint">Ce quiz est vide.</p>'; return; }
+      if (!Array.isArray(m.ans)) { m.ans = []; if (m.sel != null && m.checked) m.ans[0] = m.sel; }   // anciens choix : une seule question
+      m.step = Math.min(m.step || 0, n > 1 ? n : 0);
+      function score() { return qs.filter(function (q, i) { return m.ans[i] === (+q.correct || 0); }).length; }
+      function draw(focus) {
+        if (m.step >= n) return result(focus);
+        var q = qs[m.step], ci = +q.correct || 0, ans = Array.isArray(q.answers) ? q.answers : [], done = m.ans[m.step] != null;
+        box.innerHTML = (n > 1 ? '<div class="qprog" aria-hidden="true"><span style="width:' + (m.step / n * 100) + '%"></span></div><p class="hint">Question ' + (m.step + 1) + ' sur ' + n + '</p>' : '') +
+          '<fieldset class="quiz"><legend tabindex="-1" id="qq">' + inline(q.question) + '</legend>' + ans.map(function (a, i) {
+            return '<button type="button" class="opt" data-i="' + i + '"><span class="mk" aria-hidden="true"></span><span>' + esc(a) + '</span></button>';
+          }).join('') + '<div class="feedback" id="qfb" aria-live="polite"></div></fieldset><div class="qnav" id="qnav"></div>';
+        var opts = box.querySelectorAll('.opt'), fb = box.querySelector('#qfb'), nav = box.querySelector('#qnav');
+        function wire() {
+          var nx = box.querySelector('#qnext'), pv = box.querySelector('#qprev');
+          if (nx) nx.addEventListener('click', function () { m.step++; persist(s, m); draw(true); });
+          if (pv) pv.addEventListener('click', function () { m.step--; persist(s, m); draw(true); });
+        }
+        function reveal() {
+          var k = m.ans[m.step], good = k === ci;
+          opts.forEach(function (o, i) { o.disabled = true; o.classList.add('locked'); o.classList.toggle('ok', i === ci); o.classList.toggle('ko', i === k && !good); });
+          fb.className = 'feedback ' + (good ? 'ok' : 'ko');
+          fb.innerHTML = esc(good ? 'Bien vu ! ' : 'Pas tout à fait. La bonne réponse est : « ' + (ans[ci] || '') + ' ». ') + san(q.explanation || '');
+          nav.innerHTML = (m.step ? '<button type="button" class="qlink" id="qprev">Revenir à la question précédente</button>' : '<span></span>') +
+            (n > 1 ? '<button type="button" class="btn sec" id="qnext">' + (m.step === n - 1 ? 'Voir mon score' : 'Passer à la question suivante') + '</button>' : '');
+          wire();
+        }
+        if (done) reveal();
+        else {
+          nav.innerHTML = m.step ? '<button type="button" class="qlink" id="qprev">Revenir à la question précédente</button>' : '';
+          wire();
+          opts.forEach(function (o, i) { o.addEventListener('click', function () { m.ans[m.step] = i; persist(s, m); reveal(); }); });
+        }
+        if (focus) box.querySelector('#qq').focus({ preventScroll: true });
       }
-      opts.forEach(function (o, i) {
-        o.querySelector('input').addEventListener('change', function () {
-          m.sel = i; m.checked = false; persist(s, m);
-          opts.forEach(function (x) { x.classList.remove('ok', 'ko'); }); fb.className = 'feedback'; fb.textContent = '';
-        });
-      });
-      el.querySelector('#qcheck').addEventListener('click', function () { if (verify()) { m.checked = true; persist(s, m); } });
-      if (m.sel != null && opts[m.sel]) { opts[m.sel].querySelector('input').checked = true; if (m.checked) verify(); }
+      function result(focus) {
+        var sc = score();
+        box.innerHTML = '<h3 class="qres" tabindex="-1" id="qq">Ton score : ' + sc + ' sur ' + n + '</h3>' +
+          '<ul class="qsum">' + qs.map(function (q, i) { var good = m.ans[i] === (+q.correct || 0); return '<li class="' + (good ? 'ok' : 'ko') + '"><span class="qsum-s">' + (good ? 'Juste' : 'À revoir') + '</span> ' + inline(q.question) + '</li>'; }).join('') + '</ul>' +
+          '<div class="qnav"><button type="button" class="qlink" id="qprev">Revenir à la dernière question</button><button type="button" class="btn sec" id="qredo">Refaire le quiz</button></div>';
+        box.querySelector('#qprev').addEventListener('click', function () { m.step = n - 1; persist(s, m); draw(true); });
+        box.querySelector('#qredo').addEventListener('click', function () { m.ans = []; m.step = 0; persist(s, m); draw(true); });
+        if (focus) box.querySelector('#qq').focus({ preventScroll: true });
+      }
+      draw(false);
     },
     carrousel: function (el, s) {
       var m = M(s), it = items(s).filter(function (x) { return safeImg(x.image); }), n = it.length;
@@ -522,12 +548,16 @@
         var q = qs[m.step], sel = m.ans[m.step];
         box.innerHTML = '<div class="qprog" aria-hidden="true"><span style="width:' + (m.step / qs.length * 100) + '%"></span></div><p class="hint">Question ' + (m.step + 1) + ' sur ' + qs.length + '</p>' +
           '<fieldset class="quiz"><legend tabindex="-1" id="qq">' + inline(q.question) + '</legend>' + m.order[m.step].map(function (k) {
-            return '<label class="opt"><input type="radio" name="qc" value="' + k + '"' + (sel === k ? ' checked' : '') + '><span>' + esc(q[LT[k]]) + '</span></label>';
-          }).join('') + '</fieldset><div class="qnav">' + (m.step ? '<button type="button" class="btn sec" id="qprev">← Précédent</button>' : '<span></span>') +
-          '<button type="button" class="btn" id="qnext"' + (sel == null ? ' disabled' : '') + '>' + (m.step === qs.length - 1 ? 'Voir mon résultat' : 'Suivant →') + '</button></div>';
-        var nx = box.querySelector('#qnext');
-        box.querySelectorAll('input').forEach(function (r) { r.addEventListener('change', function () { m.ans[m.step] = +r.value; persist(s, m); nx.disabled = false; }); });
-        nx.addEventListener('click', function () { m.step++; persist(s, m); draw(true); });
+            return '<button type="button" class="opt' + (sel === k ? ' on' : '') + '" data-k="' + k + '"><span class="mk" aria-hidden="true"></span><span>' + esc(q[LT[k]]) + '</span></button>';
+          }).join('') + '</fieldset>' + (m.step ? '<div class="qnav"><button type="button" class="qlink" id="qprev">Revenir à la question précédente</button></div>' : '');
+        var busy = false;
+        box.querySelectorAll('.opt').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (busy) return; busy = true;
+            m.ans[m.step] = +b.dataset.k; persist(s, m); b.classList.add('on');
+            setTimeout(function () { m.step++; persist(s, m); draw(true); }, 260);   // un clic valide la réponse et passe à la suite
+          });
+        });
         var pv = box.querySelector('#qprev'); if (pv) pv.addEventListener('click', function () { m.step--; persist(s, m); draw(true); });
         if (focus) box.querySelector('#qq').focus({ preventScroll: true });
       }
@@ -601,11 +631,14 @@
       case 'moins':
         out += (s.intro ? rich(s.intro) : '') + it.map(function (x) { return '<div class="it"><b>' + esc(x.title) + '</b>' + rich(x.text) + '</div>'; }).join('');
         break;
-      case 'quiz':     // la bonne réponse et son explication, que le jeune ait répondu ou non
-        var ci = +s.correct || 0, ans = s.answers || [];
-        out += '<p class="q">' + san(s.question) + '</p>';
-        if (m.sel != null && ans[m.sel] != null) out += '<p class="mine ' + (m.sel === ci ? 'ok' : 'ko') + '">Ta réponse : ' + esc(ans[m.sel]) + (m.sel === ci ? ' (juste)' : '') + '</p>';
-        out += '<p class="good">Bonne réponse : ' + esc(ans[ci] || '') + '</p>' + (String(s.explanation || '').trim() ? '<div class="callout">' + rich(s.explanation) + '</div>' : '');
+      case 'quiz':     // pour chaque question : la bonne réponse et son explication, que le jeune ait répondu ou non
+        var qz = quizQs(s), mine = Array.isArray(m.ans) ? m.ans : (m.sel != null && m.checked ? [m.sel] : []);
+        qz.forEach(function (q, qi) {
+          var ci = +q.correct || 0, ans = q.answers || [], my = mine[qi];
+          out += '<div class="qz"><p class="q">' + (qz.length > 1 ? (qi + 1) + '. ' : '') + san(q.question) + '</p>';
+          if (my != null && ans[my] != null) out += '<p class="mine ' + (my === ci ? 'ok' : 'ko') + '">Ta réponse : ' + esc(ans[my]) + (my === ci ? ' (juste)' : '') + '</p>';
+          out += '<p class="good">Bonne réponse : ' + esc(ans[ci] || '') + '</p>' + (String(q.explanation || '').trim() ? '<div class="callout">' + rich(q.explanation) + '</div>' : '') + '</div>';
+        });
         break;
       case 'qcm':      // uniquement le résultat, et seulement si le test a été fait
         var qs = s.questions || [], pr = s.profiles || [];

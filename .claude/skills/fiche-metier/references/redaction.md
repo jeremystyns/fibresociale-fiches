@@ -36,7 +36,7 @@
 Accroche ≤ 25 mots · texte ≤ 60 · verso de carte ≤ 30 · onglet ≤ 40 · étape de frise ≤ 15 · point ≤ 30 · explication de quiz ≤ 40 · section d'accordéon ≤ 40 · retour de profil ≤ 60 · carte à trier ≤ 20 · proposition à cocher ≤ 15. C'est la personne qui crée la fiche qui juge si un écran est trop chargé : ne pas couper de force un contenu utile.
 
 ## Interactions : bonnes pratiques
-- **Quiz** : tester une idée reçue (« Un EJE, c'est une nounou avec un diplôme »). `answers` : `["Vrai","Faux"]`, `correct` à partir de 0. L'explication rétablit la réalité en une ou deux phrases, sans moquerie.
+- **Quiz** : tester une idée reçue (« Un EJE, c'est une nounou avec un diplôme »). Regrouper 2 à 5 questions dans **un seul écran** (`questions`) plutôt que d'enchaîner des écrans. `answers` : `["Vrai","Faux"]`, `correct` à partir de 0. L'explication rétablit la réalité en une ou deux phrases, sans moquerie.
 - **Questionnaire (qcm)** : 2 à 4 profils, tous valorisants (jamais « tu n'es pas fait·e pour ça ») ; 3 à 6 questions de situation ; autant de réponses que de profils, de longueur équilibrée, sans réponse « évidente ».
 - **Cartes à trier (swipe)** : 5 à 8 qualités ou situations de travail concrètes (« J'ai de la patience », « J'aime travailler en équipe »). Messages par défaut à reprendre si rien de spécifique :
   - `resultYes` : « Bonne nouvelle : tu te reconnais dans des qualités importantes pour ce métier. Ce n’est qu’une indication, mais cela vaut la peine de continuer la fiche pour voir si le quotidien te plairait aussi. »

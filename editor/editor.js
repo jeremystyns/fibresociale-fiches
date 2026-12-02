@@ -159,13 +159,19 @@
         }]
     },
     quiz: {
-      label: 'Vrai ou faux / quiz', desc: 'Une affirmation ou une question, 2 à 4 réponses, la bonne réponse et une explication.',
-      blank: function () { return { title: 'Vrai ou *faux* ?', question: '', answers: ['Vrai', 'Faux'], correct: 1, explanation: '' }; },
+      label: 'Vrai ou faux / quiz', desc: 'Une ou plusieurs questions à la suite (série), chacune avec 2 à 4 réponses, la bonne réponse et une explication.',
+      blank: function () { return { title: 'Vrai ou *faux* ?', questions: [{ question: '', answers: ['Vrai', 'Faux'], correct: 1, explanation: '' }] }; },
       fields: [
         { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
-        { k: 'question', label: 'Affirmation ou question', type: 'text' },
-        { k: 'answers', type: 'answers', label: 'Réponses possibles', min: 2, max: 4 },
-        { k: 'explanation', label: 'Explication affichée après la réponse', type: 'textarea', rows: 3, max: 40 }]
+        {
+          k: 'questions', type: 'list', label: 'Questions de la série', itemName: 'Question', min: 1, max: 10, add: 'Ajouter une question',
+          help: 'Une seule question : elle s’affiche seule. Plusieurs : le jeune les enchaîne dans cet écran et voit son score à la fin (inutile de créer plusieurs écrans quiz).',
+          blank: function () { return { question: '', answers: ['Vrai', 'Faux'], correct: 1, explanation: '' }; },
+          fields: [
+            { k: 'question', label: 'Affirmation ou question', type: 'text' },
+            { k: 'answers', type: 'answers', label: 'Réponses possibles', min: 2, max: 4 },
+            { k: 'explanation', label: 'Explication affichée après la réponse', type: 'textarea', rows: 3, max: 40 }]
+        }]
     },
     qcm: {
       label: 'Questionnaire (profils)', desc: 'Plusieurs questions à la suite, type test de personnalité. Selon la lettre la plus choisie, le jeune obtient le retour du profil correspondant. Ses réponses sont mélangées.',
@@ -327,7 +333,13 @@
   }
   function normScreen(x) {
     if (!x || !T[x.type] || NOT_SCREEN[x.type]) return null;
-    return Object.assign({ id: uid() }, T[x.type].blank(), x);
+    var o = Object.assign({ id: uid() }, T[x.type].blank(), x);
+    if (o.type === 'quiz') {
+      // Ancien quiz (une seule question dans l'écran) : devient une série d'une question
+      if (!Array.isArray(x.questions)) o.questions = [{ question: x.question || '', answers: Array.isArray(x.answers) ? x.answers : ['Vrai', 'Faux'], correct: +x.correct || 0, explanation: x.explanation || '' }];
+      delete o.question; delete o.answers; delete o.correct; delete o.explanation;
+    }
+    return o;
   }
   function normalize(src) {
     var n = newState(), skipped = 0;
@@ -1170,8 +1182,11 @@
         else P('info', i, n + ' : si des personnes apparaissent dans la vidéo, vérifie que leur autorisation de droit à l’image et à la voix est signée.');
       }
       if (s.type === 'quiz') {
-        if (!String(s.question || '').trim()) P('error', i, n + ' : la question est vide.');
-        if ((s.answers || []).some(function (a) { return !String(a).trim(); })) P('error', i, n + ' : une réponse est vide.');
+        (s.questions || []).forEach(function (q, k) {
+          var w = n + (s.questions.length > 1 ? ' (question ' + (k + 1) + ')' : '');
+          if (!String(q.question || '').trim()) P('error', i, w + ' : la question est vide.');
+          if ((q.answers || []).some(function (a) { return !String(a).trim(); })) P('error', i, w + ' : une réponse est vide.');
+        });
       }
       if (s.type === 'etoi' && !String(s.question || '').trim()) P('error', i, n + ' : la question est vide.');
       var empty = function (v) { return !String(v == null ? '' : v).trim(); };

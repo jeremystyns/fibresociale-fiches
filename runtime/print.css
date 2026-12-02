@@ -108,3 +108,5 @@ blockquote:before{content:"“";color:var(--blue);font-weight:900;margin-right:1
   .fsp{display:none}
   .ft-fixed{margin-top:8mm}
 }
+
+.qz{margin:0 0 3mm;break-inside:avoid}
