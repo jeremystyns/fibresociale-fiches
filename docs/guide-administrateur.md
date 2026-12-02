@@ -10,7 +10,7 @@ Pour chaque fiche reçue (fichier `fiche-….html`) :
 6. Vérifie à 375 px et à 1280 px : pas de coupure, pas de double défilement. Un clic sur le menu ou sur « Continuer » ne doit jamais faire bouger la page autour.
 
 ## À tester (inconnues du projet)
-- Taille maximale du code collé : 22 Ko et 150 Ko passent. Au-delà, notamment avec des images intégrées, à tester.
+- Taille maximale du code collé : 22 Ko et 150 Ko passent. Une fiche sans image pèse environ 115 Ko (la police Poppins est intégrée au fichier). Au-delà, notamment avec des images intégrées, à tester.
 - Plein écran des vidéos dans l'iframe Wix.
 
 ## Images

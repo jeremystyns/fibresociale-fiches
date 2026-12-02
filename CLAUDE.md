@@ -27,30 +27,32 @@ L'outil sera publié avec GitHub Pages. Les rédacteurs l'ouvrent par une simple
 - Un premier prototype en page longue (fichier `reference/fiche-eje-demo.html`) s'intègre correctement, mais crée un **double défilement** (la fiche dans la page). D'où le choix du format en écrans.
 - `element.scrollIntoView()` dans l'iframe **fait défiler la page Wix parente**. Il ne faut jamais l'utiliser : faire défiler le conteneur interne avec `scrollTo`.
 - Les cartes mémo en `<button>` doivent être en `display:block; width:100%`, sinon elles s'écrasent sur mobile.
-- Taille du code collé : 22 Ko passent sans problème, 150 Ko aussi (carte). **Limite maximale inconnue, à tester** avant d'intégrer des images en base64.
+- Taille du code collé : 22 Ko passent sans problème, 150 Ko aussi (carte). **Limite maximale inconnue, à tester** avant d'intégrer des images en base64. Depuis l'intégration de Poppins, une fiche sans image pèse environ 115 Ko.
 
-## Charte graphique (relevée dans le code de la carte interactive du site)
+## Charte graphique
+
+Source : design system « Fibre Sociale — P10 Orientation » (artifact claude.ai, fichiers `site-web.md`, `tokens.json`, `components/bundle.css`) et module « Le calendrier de l'event » de fibresociale.fr. Le site lui-même n'est pas accessible depuis les sessions Claude (domaine bloqué) : tout vient du design system.
 
 ```css
 :root{
-  --blue:#3425ff;        /* couleur principale */
-  --ink:#201b4c;         /* texte */
-  --muted:#69647d;       /* texte secondaire */
-  --lav:#eae7ff;         /* fonds de panneaux */
-  --line:#d9d4f5;        /* bordures */
-  --orange:#ffb52d;      /* = --gold, soulignement des titres */
-  --peach:#ff914d;
-  --gold-pale:#fff2d1; --peach-pale:#ffebdf; --warm-ink:#814316;
-  --paper:#fff;
-  --font:"Poppins","Century Gothic",Arial,sans-serif;
+  --blue:#4e41ff;     /* bleu : texte, contours, pleins (6:1 sur blanc) */
+  --blue-r:#3222ff;   /* bleu-relief : ombres pleines "relief" */
+  --ink:#262535;      /* encre : texte courant */
+  --muted:#69647d;    /* gris-texte */
+  --lav:#e4e2ff;      /* lavande */  --lav-r:#bdb3ff; /* lavande-relief */  --line:#d9d4f5; /* filet */
+  --jaune:#ffca3b; --orange:#ff9446; --jaune-pale:#ffeab6;
+  --panel:linear-gradient(165deg,#fff,#efedff);   /* fond du bloc « calendrier de l'event » */
+  --r-block:30px; --r-card:22px; --r-btn:16px; --r-cat:10px;
 }
 ```
 
-- Titres : Poppins 900, interlettrage négatif (environ -1.35px à 30px), bleu.
-- Soulignement jaune façon coup de feutre sous un mot du titre.
-- Boutons : coins arrondis de 9px, fond bleu, **ombre « dure » lavande décalée** (`2px 3px 0 0 #bcb3fc`).
-- Grands panneaux lavande aux coins très arrondis, boutons secondaires blancs à bordure lavande.
-- La carte ne charge pas Poppins depuis Internet. Décision à prendre : police système de repli ou Poppins intégrée en base64 (attention au poids ; pas de Google Fonts en appel direct, pour le RGPD).
+- **Polices : Poppins intégrée** (400, 600, 700, 900, sous-ensemble latin, licence OFL) en base64 dans le CSS de l'export par `node build.mjs` : fichiers dans `runtime/fonts/`, aucun appel à Google Fonts (RGPD). L'export passe d'environ 40 Ko à environ 115 Ko (150 Ko déjà testés dans Wix).
+- **Titres** : Poppins 900, interlettrage −0,045 em, `--blue`. **Surlignage d'un mot** (`*mot*`) : trait jaune **crayonné** (SVG avec grain et bords irréguliers, en `background-image`) qui se dessine à l'apparition de l'écran.
+- **Blocs** (couverture, panneaux d'onglets, citation, cartes de chapitres, quiz…) : fond dégradé blanc → #efedff, filet 1,5 px, arrondi 30 px, comme le calendrier.
+- **Boutons** : « Continuer » plein bleu avec relief lavande ; « Précédent » blanc, contour bleu, relief bleu-relief. Au survol ils se soulèvent (−1 px, relief plus grand), à l'appui ils s'enfoncent. Onglets, réponses de quiz, liste à cocher, cartes de chapitres : comportement des catégories du calendrier (blanc + contour bleu, soulevés avec relief lavande au survol, pleins bleus quand choisis). Les effets de survol ne s'appliquent qu'aux appareils qui survolent (`hover:hover`).
+- **Animations légères** : apparition échelonnée des éléments de chaque écran, trait crayonné qui se dessine, traits d'éclat qui oscillent et pastille qui flotte sur la couverture, points de l'image qui pulsent, menu qui glisse, accordéon et réponses qui apparaissent. Tout est coupé par `prefers-reduced-motion`.
+- Pastille jaune inclinée pour la rubrique de la couverture (comme l'étiquette « RDV »). Pas d'émoji.
+- Écarts volontaires avec le site : Comic Block (police sous licence, non fournie) est remplacée par Poppins Black ; aucun texte en orange ou jaune (contraste).
 
 ## Format de la fiche exportée
 
