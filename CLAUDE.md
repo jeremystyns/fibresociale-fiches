@@ -79,9 +79,9 @@ Aucun type d'écran n'est obligatoire dans une fiche. Les limites de mots sont d
 | Dialogue | deux personnages, 2 à 14 répliques en bulles | ≤ 30 mots par réplique |
 | Accordéon | titre, introduction, 1 à 8 sections qui s'ouvrent (ex. « Ce qu'on dit moins ») | ≤ 40 mots par section |
 | Vrai ou faux / quiz | affirmation ou question, 2 à 4 réponses, bonne réponse, explication | explication ≤ 40 mots |
-| Questionnaire (profils) | 2 à 12 questions, 2 à 4 profils (A à D) ; réponses mélangées ; retour du profil majoritaire (ex æquo : plusieurs retours) | retour ≤ 60 mots |
-| Liste à cocher | consigne, 2 à 12 propositions, message de résultat facultatif | ≤ 15 mots par proposition |
-| Cartes à trier (swipe) | 3 à 12 cartes à glisser à droite (« ça me parle ») ou à gauche ; au moins la moitié retenue = message positif, sinon message indicatif (« une qualité peut s'acquérir… ») ; boutons et flèches clavier en alternative au geste | ≤ 20 mots par carte |
+| Questionnaire (profils) | 2 à 12 questions, 2 profils par défaut (4 maximum) ; chaque profil ajouté ou retiré ajoute ou retire automatiquement une réponse dans toutes les questions (seul le dernier profil est supprimable) ; réponses mélangées pour le jeune ; retour du profil majoritaire (ex æquo : plusieurs retours) | retour ≤ 60 mots |
+| Liste à cocher | consigne, 2 à 12 propositions, sans encadré ni bouton ; les cases cochées sont enregistrées automatiquement dans le navigateur du lecteur (localStorage, rien n'est envoyé) | ≤ 15 mots par proposition |
+| Cartes à trier (swipe) | titre, description, 3 à 12 cartes, intitulés des deux boutons : celui de gauche « je garde » puis celui de droite « je ne garde pas » (glisser à gauche = garder, à droite = écarter ; boutons et flèches clavier en alternative). À la fin : liste des cartes gardées (bandeaux horizontaux fins), puis feedback : au moins une carte gardée = message positif, aucune = message de réorientation (exploration d'autres métiers, « une qualité peut s'acquérir ») | ≤ 20 mots par carte, messages ≤ 60 mots |
 | Pistes de réflexion | question de réflexion, pistes, sans réponse attendue | |
 | Pour aller plus loin | formation, lien Parcoursup, contacts, ateliers et immersions Fibre Sociale | |
 

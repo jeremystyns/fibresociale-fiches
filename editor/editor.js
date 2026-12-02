@@ -37,6 +37,8 @@
 
   /* ---------- Description des écrans (schéma des formulaires) ---------- */
   var TITLE_HELP = 'Astuce : entoure un mot avec des étoiles, par exemple « Le métier *en bref* », pour le souligner en jaune.';
+  var curScreen = null;
+  function whenProf(i) { return function () { return !curScreen || (curScreen.profiles || []).length > i; }; }
   var imageField = { type: 'image', label: 'Image' };
   var T = {
     cover: {
@@ -176,51 +178,52 @@
         { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
         { k: 'intro', label: 'Phrase d’introduction (facultatif)', type: 'text' },
         {
-          k: 'profiles', type: 'list', letters: true, label: 'Profils possibles (résultats)', itemName: 'Profil', min: 2, max: 4, add: 'Ajouter un profil', blank: function () { return { name: '', feedback: '' }; },
+          k: 'profiles', type: 'list', letters: true, refresh: true, lastOnly: true, noMove: true, label: 'Profils possibles (résultats)', itemName: 'Profil', min: 2, max: 4, add: 'Ajouter un profil',
+          help: 'Il y a 2 profils au départ. Chaque profil ajouté crée automatiquement une réponse de plus dans toutes les questions ; chaque profil retiré en supprime une. Seul le dernier profil peut être supprimé.',
+          blank: function () { return { name: '', feedback: '' }; },
           fields: [{ k: 'name', label: 'Nom du profil (court)', type: 'text', help: 'Exemple : Plutôt à l’écoute' }, { k: 'feedback', label: 'Retour affiché si ce profil est majoritaire', type: 'textarea', rows: 3, max: 60 }]
         },
         {
           k: 'questions', type: 'list', label: 'Questions', itemName: 'Question', min: 2, max: 12, add: 'Ajouter une question', blank: function () { return { question: '', a: '', b: '', c: '', d: '' }; },
           fields: [
             { k: 'question', label: 'Question', type: 'text' },
-            { k: 'a', label: 'Réponse A (compte pour le profil A)', type: 'text', max: 20 },
-            { k: 'b', label: 'Réponse B (compte pour le profil B)', type: 'text', max: 20 },
-            { k: 'c', label: 'Réponse C (profil C, si tu as 3 profils ou plus)', type: 'text', max: 20 },
-            { k: 'd', label: 'Réponse D (profil D, si tu as 4 profils)', type: 'text', max: 20 }]
+            { k: 'a', label: 'Réponse A (compte pour le profil A)', type: 'text', max: 20, when: whenProf(0) },
+            { k: 'b', label: 'Réponse B (compte pour le profil B)', type: 'text', max: 20, when: whenProf(1) },
+            { k: 'c', label: 'Réponse C (compte pour le profil C)', type: 'text', max: 20, when: whenProf(2) },
+            { k: 'd', label: 'Réponse D (compte pour le profil D)', type: 'text', max: 20, when: whenProf(3) }]
         }]
     },
     coche: {
-      label: 'Liste à cocher', desc: 'Le jeune coche ce qui lui correspond (compétences, qualités…) et voit combien il en a retenu.',
-      blank: function () { return { title: '', intro: '', items: [{ text: '' }, { text: '' }, { text: '' }], conclusion: '' }; },
+      label: 'Liste à cocher', desc: 'Le jeune coche ce qui lui correspond (compétences, qualités…). Ses choix sont enregistrés automatiquement dans son navigateur et retrouvés à sa prochaine visite.',
+      blank: function () { return { title: '', intro: '', items: [{ text: '' }, { text: '' }, { text: '' }] }; },
       fields: [
         { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
         { k: 'intro', label: 'Consigne', type: 'text', help: 'Exemple : Coche les qualités qui te ressemblent.' },
         {
           k: 'items', type: 'list', label: 'Propositions', itemName: 'Proposition', min: 2, max: 12, add: 'Ajouter une proposition', blank: function () { return { text: '' }; },
           fields: [{ k: 'text', label: 'Texte', type: 'text', max: 15 }]
-        },
-        { k: 'conclusion', label: 'Message affiché avec le résultat (facultatif)', type: 'textarea', rows: 3, max: 40 }]
+        }]
     },
     swipe: {
-      label: 'Cartes à trier (swipe)', desc: 'Le jeune fait glisser des cartes à droite (« ça me parle ») ou à gauche (« ça ne me parle pas »). À la fin, un message dépend du nombre de cartes retenues.',
+      label: 'Cartes à trier (swipe)', desc: 'Le jeune trie des cartes une à une : à gauche « je garde », à droite « je ne garde pas ». À la fin, il voit les cartes gardées et un message : s’il en a gardé au moins une, un message positif ; sinon, un message de réorientation.',
       blank: function () {
         return {
           title: '', intro: '', yes: 'Ça me parle', no: 'Ça ne me parle pas', items: [{ text: '' }, { text: '' }, { text: '' }],
-          resultYes: 'Tu sembles avoir les qualités requises pour ce métier ! Continue la fiche pour en savoir plus.',
-          resultNo: 'Ce n’est qu’indicatif : une qualité peut s’acquérir avec la formation et l’expérience. Tu peux aller explorer la fiche d’un autre métier, ou tenter quand même.'
+          resultYes: 'Bonne nouvelle : tu te reconnais dans des qualités importantes pour ce métier. Ce n’est qu’une indication, mais cela vaut la peine de continuer la fiche pour voir si le quotidien te plairait aussi.',
+          resultNo: 'Aucune de ces qualités ne t’a parlé : ce métier n’est peut-être pas fait pour toi, et c’est utile de le savoir. Tu peux explorer la fiche d’un autre métier du travail social. Et s’il t’attire quand même, tente ta chance : une qualité peut s’acquérir avec la formation et l’expérience.'
         };
       },
       fields: [
         { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
-        { k: 'intro', label: 'Consigne', type: 'text', help: 'Exemple : Ces qualités te ressemblent-elles ?' },
-        { k: 'yes', label: 'Bouton de droite', type: 'text' },
-        { k: 'no', label: 'Bouton de gauche', type: 'text' },
+        { k: 'intro', label: 'Description (consigne)', type: 'text', help: 'Exemple : Ces qualités te ressemblent-elles ?' },
+        { k: 'yes', label: 'Bouton de gauche : « je garde »', type: 'text', help: 'Exemple : Ça me parle. Le jeune glisse la carte vers la gauche.' },
+        { k: 'no', label: 'Bouton de droite : « je ne garde pas »', type: 'text', help: 'Exemple : Ça ne me parle pas. Le jeune glisse la carte vers la droite.' },
         {
           k: 'items', type: 'list', label: 'Cartes', itemName: 'Carte', min: 3, max: 12, add: 'Ajouter une carte', blank: function () { return { text: '' }; },
           fields: [{ k: 'text', label: 'Texte de la carte (une qualité, une situation de travail…)', type: 'text', max: 20 }]
         },
-        { k: 'resultYes', label: 'Message si au moins la moitié des cartes sont retenues', type: 'textarea', rows: 3, max: 50 },
-        { k: 'resultNo', label: 'Message si moins de la moitié sont retenues', type: 'textarea', rows: 3, max: 50 }]
+        { k: 'resultYes', label: 'Message positif (au moins une carte gardée)', type: 'textarea', rows: 4, max: 60 },
+        { k: 'resultNo', label: 'Message de réorientation (aucune carte gardée)', type: 'textarea', rows: 4, max: 60 }]
     },
     moins: {
       label: 'Accordéon', desc: 'Des sections qui s’ouvrent au toucher : réalités difficiles du métier, questions fréquentes, détails…',
@@ -398,19 +401,19 @@
   }
 
   function fList(f, obj) {
-    var arr = obj[f.k] = obj[f.k] || [], box = h('div', { class: 'list' }), wrap = h('fieldset', { class: 'fld lst' }, h('legend', { text: f.label + ' (' + f.min + ' à ' + f.max + ')' }), box);
+    var arr = obj[f.k] = obj[f.k] || [], box = h('div', { class: 'list' }), wrap = h('fieldset', { class: 'fld lst' }, h('legend', { text: f.label + ' (' + f.min + ' à ' + f.max + ')' }), f.help ? h('p', { class: 'help', text: f.help }) : '', box);
     function draw(focusIdx) {
       box.innerHTML = '';
       arr.forEach(function (it, i) {
         var card = h('fieldset', { class: 'item' }, h('legend', { text: f.itemName + ' ' + (f.letters ? String.fromCharCode(65 + i) : i + 1) }));
         buildFields(f.fields, it, card);
         card.append(h('div', { class: 'row tools' },
-          h('button', { type: 'button', class: 'btn sec small', disabled: i === 0, 'aria-label': 'Monter : ' + f.itemName + ' ' + (i + 1), onclick: function () { move(i, -1); } }, '↑ Monter'),
-          h('button', { type: 'button', class: 'btn sec small', disabled: i === arr.length - 1, 'aria-label': 'Descendre : ' + f.itemName + ' ' + (i + 1), onclick: function () { move(i, 1); } }, '↓ Descendre'),
-          h('button', { type: 'button', class: 'btn sec small danger', disabled: arr.length <= f.min, onclick: function () { arr.splice(i, 1); draw(); changed(); } }, 'Supprimer')));
+          f.noMove ? '' : h('button', { type: 'button', class: 'btn sec small', disabled: i === 0, 'aria-label': 'Monter : ' + f.itemName + ' ' + (i + 1), onclick: function () { move(i, -1); } }, '↑ Monter'),
+          f.noMove ? '' : h('button', { type: 'button', class: 'btn sec small', disabled: i === arr.length - 1, 'aria-label': 'Descendre : ' + f.itemName + ' ' + (i + 1), onclick: function () { move(i, 1); } }, '↓ Descendre'),
+          h('button', { type: 'button', class: 'btn sec small danger', disabled: arr.length <= f.min || (f.lastOnly && i !== arr.length - 1), onclick: function () { arr.splice(i, 1); if (f.refresh) { changed(); redrawFormKeepFocus(); } else { draw(); changed(); } } }, 'Supprimer')));
         box.append(card);
       });
-      box.append(h('button', { type: 'button', class: 'btn sec', disabled: arr.length >= f.max, onclick: function () { arr.push(f.blank(arr)); draw(arr.length - 1); changed(); } }, '+ ' + f.add));
+      box.append(h('button', { type: 'button', class: 'btn sec', disabled: arr.length >= f.max, onclick: function () { arr.push(f.blank(arr)); changed(); if (f.refresh) redrawFormKeepFocus(); else draw(arr.length - 1); } }, '+ ' + f.add));
       if (focusIdx != null) { var c = box.querySelectorAll('.item')[focusIdx]; if (c) c.querySelector('input,textarea').focus(); }
     }
     function move(i, d) { var t = arr[i]; arr[i] = arr[i + d]; arr[i + d] = t; draw(); changed(); }
@@ -495,6 +498,7 @@
   function buildFields(fields, obj, parent) {
     fields.forEach(function (f) {
       var el;
+      if (f.when && !f.when()) return;
       if (f.type === 'text' || f.type === 'textarea') el = fText(f, obj);
       else if (f.type === 'image') el = fImage(f, obj);
       else if (f.type === 'select') el = fSelect(f, obj);
@@ -511,6 +515,7 @@
     var s = state.screens[sel];
     if (!s) { elForm.append(h('p', { class: 'empty', text: 'Aucun écran. Utilise « Ajouter un écran » pour commencer.' })); return; }
     var d = T[s.type];
+    curScreen = s;
     elForm.append(h('h2', { id: 'form-h', tabindex: -1, text: 'Écran ' + (sel + 1) + ' · ' + d.label }), h('p', { class: 'help', text: d.desc }));
     buildFields(d.fields, s, elForm);
   }
@@ -675,7 +680,7 @@
       if (s.type === 'coche' && (s.items || []).some(function (x) { return empty(x.text); })) P('error', i, n + ' : une proposition est vide.');
       if (s.type === 'swipe') {
         if ((s.items || []).some(function (x) { return empty(x.text); })) P('error', i, n + ' : une carte est vide.');
-        if (empty(s.resultYes) || empty(s.resultNo)) P('warn', i, n + ' : un des messages de fin est vide.');
+        if (empty(s.resultYes) || empty(s.resultNo)) P('warn', i, n + ' : un des deux messages de fin (positif ou réorientation) est vide.');
       }
       if (s.type === 'qcm') {
         var np = (s.profiles || []).length, LT = ['a', 'b', 'c', 'd'];

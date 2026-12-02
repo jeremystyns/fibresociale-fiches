@@ -170,9 +170,9 @@
       "id": "ex12",
       "type": "swipe",
       "title": "Ces qualités te *ressemblent-elles* ?",
-      "intro": "Fais glisser chaque carte à droite si ça te ressemble, à gauche sinon.",
-      "yes": "Ça me parle",
-      "no": "Ça ne me parle pas",
+      "intro": "Fais glisser chaque carte : à gauche si ça te ressemble, à droite sinon.",
+      "yes": "Je garde",
+      "no": "Je ne garde pas",
       "items": [
         {
           "text": "J'ai de la patience"
@@ -190,8 +190,8 @@
           "text": "J'aime travailler en équipe"
         }
       ],
-      "resultYes": "Tu sembles avoir les qualités requises pour ce métier ! Continue la fiche pour en savoir plus.",
-      "resultNo": "Ce n'est qu'indicatif : une qualité peut s'acquérir avec la formation et l'expérience. Tu peux aller explorer la fiche d'un autre métier, ou tenter quand même."
+      "resultYes": "Bonne nouvelle : tu te reconnais dans des qualités importantes pour ce métier. Ce n'est qu'une indication, mais cela vaut la peine de continuer la fiche pour voir si le quotidien te plairait aussi.",
+      "resultNo": "Aucune de ces qualités ne t'a parlé : ce métier n'est peut-être pas fait pour toi, et c'est utile de le savoir. Tu peux explorer la fiche d'un autre métier du travail social. Et s'il t'attire quand même, tente ta chance : une qualité peut s'acquérir avec la formation et l'expérience."
     },
     {
       "id": "ex10",

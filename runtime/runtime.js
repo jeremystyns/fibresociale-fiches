@@ -88,6 +88,13 @@
   var mem = {};
   function key(s) { return s.id || ('i' + cur); }
   function M(s) { return mem[key(s)] || (mem[key(s)] = {}); }
+  // Mémoire durable dans le navigateur du lecteur (rien n'est envoyé nulle part)
+  function stored(s) {
+    try { var v = window.localStorage.getItem('fs:' + (meta.name || 'fiche') + ':' + key(s)); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+  }
+  function persist(s, v) {
+    try { window.localStorage.setItem('fs:' + (meta.name || 'fiche') + ':' + key(s), JSON.stringify(v)); } catch (e) { }
+  }
   function head(s) {
     var empty = !String(s.title || '').trim();
     return '<h2 class="fs-h' + (empty ? ' sr-only' : '') + '" id="fs-h" tabindex="-1">' + (empty ? esc(LABELS[s.type] || '') : title(s.title)) + '</h2>';
@@ -194,18 +201,17 @@
     },
     coche: function (s) {
       return head(s) + (s.intro ? rich(s.intro) : '') +
-        '<fieldset class="quiz chk"><legend class="sr-only">' + esc(plain(s.title) || 'Liste à cocher') + '</legend>' + items(s).map(function (x, i) {
+        '<fieldset class="chk"><legend class="sr-only">' + esc(plain(s.title) || 'Liste à cocher') + '</legend>' + items(s).map(function (x, i) {
           return '<label class="opt"><input type="checkbox" value="' + i + '"><span>' + esc(x.text) + '</span></label>';
-        }).join('') + '</fieldset><p class="hint" id="ck-count" aria-live="polite"></p>' +
-        '<button type="button" class="btn" id="ck-res">Voir mon résultat</button><div class="feedback info" id="ck-fb" aria-live="polite"></div>';
+        }).join('') + '</fieldset><p class="hint" id="ck-count" aria-live="polite"></p>';
     },
     swipe: function (s) {
       return head(s) + (s.intro ? rich(s.intro) : '') +
         '<div class="swipe" id="sw" role="group" aria-label="Cartes à trier"><p class="hint" id="sw-n"></p>' +
         '<div class="sw-stack" id="sw-stack"></div>' +
-        '<p class="hint sw-help">Fais glisser la carte vers la droite ou la gauche, ou utilise les boutons.</p>' +
-        '<div class="sw-btns"><button type="button" class="btn sec" id="sw-no">✕ ' + esc(s.no || 'Ça ne me parle pas') + '</button><button type="button" class="btn" id="sw-yes">✓ ' + esc(s.yes || 'Ça me parle') + '</button></div>' +
-        '<div class="sr-only" id="sw-live" aria-live="polite"></div><div id="sw-res" class="more-card" hidden></div></div>';
+        '<p class="hint sw-help">Fais glisser la carte vers la gauche pour la garder, vers la droite pour l’écarter, ou utilise les boutons.</p>' +
+        '<div class="sw-btns"><button type="button" class="btn" id="sw-yes">← ' + esc(s.yes || 'Je garde') + '</button><button type="button" class="btn sec" id="sw-no">' + esc(s.no || 'Je ne garde pas') + ' →</button></div>' +
+        '<div class="sr-only" id="sw-live" aria-live="polite"></div><div id="sw-res" class="swres" hidden></div></div>';
     },
     qcm: function (s) {
       return head(s) + (s.intro ? rich(s.intro) : '') + '<div class="qcm" id="qcm"></div>';
@@ -323,20 +329,15 @@
       draw();
     },
     coche: function (el, s) {
-      var m = M(s), boxes = [].slice.call(el.querySelectorAll('.chk input')), n = boxes.length, cnt = el.querySelector('#ck-count'), fb = el.querySelector('#ck-fb');
-      m.on = m.on || [];
-      function upd() { cnt.textContent = m.on.length + ' / ' + n + ' coché' + (m.on.length > 1 ? 's' : ''); }
+      var m = M(s), boxes = [].slice.call(el.querySelectorAll('.chk input')), n = boxes.length, cnt = el.querySelector('#ck-count');
+      m.on = (m.on || stored(s) || []).filter(function (k) { return k < n; });
+      function upd() { cnt.textContent = m.on.length ? m.on.length + ' coché' + (m.on.length > 1 ? 's' : '') + ' sur ' + n : ''; }
       boxes.forEach(function (b, i) {
         b.checked = m.on.indexOf(i) > -1;
         b.addEventListener('change', function () {
           m.on = boxes.map(function (x, k) { return x.checked ? k : -1; }).filter(function (k) { return k >= 0; });
-          upd(); fb.className = 'feedback info'; fb.textContent = '';
+          persist(s, m.on); upd();
         });
-      });
-      el.querySelector('#ck-res').addEventListener('click', function () {
-        var y = m.on.length;
-        fb.className = 'feedback info';
-        fb.innerHTML = '<strong>Tu as coché ' + y + ' proposition' + (y > 1 ? 's' : '') + ' sur ' + n + '.</strong>' + (s.conclusion ? rich(s.conclusion) : '');
       });
       upd();
     },
@@ -355,10 +356,13 @@
         bind(stack.querySelector('#sw-card'));
       }
       function finish(announce) {
-        var y = m.ans.filter(Boolean).length, ok = y * 2 >= n;
-        stack.hidden = true; btns.hidden = true; help.hidden = true; nEl.textContent = 'Terminé';
+        var kept = cards.filter(function (c, k) { return m.ans[k]; }), y = kept.length, ok = y >= 1;
+        stack.hidden = true; btns.hidden = true; help.hidden = true; nEl.textContent = 'Tri terminé';
         res.hidden = false;
-        res.innerHTML = '<h3 tabindex="-1" id="sw-rt">Tu as retenu ' + y + ' carte' + (y > 1 ? 's' : '') + ' sur ' + n + '</h3>' + rich(ok ? s.resultYes : s.resultNo) + '<button type="button" class="btn sec" id="sw-redo">Recommencer</button>';
+        res.innerHTML = '<h3 tabindex="-1" id="sw-rt">' + (y ? 'Tu as gardé ' + y + ' carte' + (y > 1 ? 's' : '') + ' sur ' + n : 'Tu n’as gardé aucune carte') + '</h3>' +
+          (y ? '<ul class="kept" aria-label="Cartes gardées">' + kept.map(function (c) { return '<li><span aria-hidden="true">✓</span>' + inline(c.text) + '</li>'; }).join('') + '</ul>' : '') +
+          '<div class="feedback ' + (ok ? 'ok' : 'reo') + '"><strong>' + (ok ? 'Ce métier pourrait te correspondre' : 'Et si tu explorais d’autres pistes ?') + '</strong>' + rich(ok ? s.resultYes : s.resultNo) + '</div>' +
+          '<button type="button" class="btn sec" id="sw-redo">Recommencer le tri</button>';
         res.querySelector('#sw-redo').addEventListener('click', function () { m.ans = []; draw(true); el.querySelector('#sw-yes').focus({ preventScroll: true }); });
         if (announce) res.querySelector('#sw-rt').focus({ preventScroll: true });
       }
@@ -376,12 +380,12 @@
           if (x0 === null) return;
           dx = e.clientX - x0;
           card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 18) + 'deg)';
-          card.dataset.dir = dx > 40 ? 'yes' : dx < -40 ? 'no' : '';
+          card.dataset.dir = dx < -40 ? 'yes' : dx > 40 ? 'no' : '';
         });
         function end() {
           if (x0 === null) return;
           var d = dx; x0 = null; card.classList.remove('drag');
-          if (Math.abs(d) > 90) decide(d > 0, card); else { card.style.transform = ''; card.dataset.dir = ''; }
+          if (Math.abs(d) > 90) decide(d < 0, card); else { card.style.transform = ''; card.dataset.dir = ''; }
         }
         card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
       }
@@ -389,7 +393,7 @@
       el.querySelector('#sw-no').addEventListener('click', function () { decide(false); });
       root.addEventListener('keydown', function (e) {
         if (res.hidden === false || (e.target.closest && e.target.closest('#sw-res'))) return;
-        if (e.key === 'ArrowRight') { e.preventDefault(); decide(true); } else if (e.key === 'ArrowLeft') { e.preventDefault(); decide(false); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); decide(true); } else if (e.key === 'ArrowRight') { e.preventDefault(); decide(false); }
       });
       draw(false);
     },
