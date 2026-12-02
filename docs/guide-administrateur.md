@@ -10,8 +10,11 @@ Pour chaque fiche reçue (fichier `fiche-….html`) :
 6. Vérifie à 375 px et à 1280 px : pas de coupure, pas de double défilement. Un clic sur le menu ou sur « Continuer » ne doit jamais faire bouger la page autour.
 
 ## À tester (inconnues du projet)
-- Taille maximale du code collé : 22 Ko et 150 Ko passent. Une fiche sans image pèse environ 115 Ko (la police Poppins est intégrée au fichier). Au-delà, notamment avec des images intégrées, à tester.
+- Taille maximale du code collé : 22 Ko et 150 Ko passent. Une fiche sans image pèse environ 160 Ko (la police Poppins et les logos du PDF sont intégrés au fichier) : à valider au collage dans Wix. Au-delà, notamment avec des images intégrées, à tester.
 - Plein écran des vidéos dans l'iframe Wix.
 
 ## Images
 Téléverse les images dans les médias du site et transmets leur adresse (https://…) au rédacteur.
+
+## Bouton « Télécharger la fiche métier »
+En bas de l'écran des chapitres, il génère un PDF des textes de la fiche et des réponses du lecteur : il ouvre un nouvel onglet puis la fenêtre d'impression du navigateur (« Enregistrer au format PDF »). À tester dans Wix : les fenêtres contextuelles ne doivent pas être bloquées par l'élément « Intégrer un code » (sinon un cadre caché prend le relais). Rien n'est envoyé : tout est calculé sur l'appareil du lecteur.

@@ -158,13 +158,25 @@
   // Mémoire des écrans interactifs (pour retrouver sa progression en changeant d'écran)
   var mem = {};
   function key(s) { return s.id || ('i' + cur); }
-  function M(s) { return mem[key(s)] || (mem[key(s)] = {}); }
+  function M(s) {
+    var k = key(s);
+    if (!mem[k]) { var st = stored(s); mem[k] = Array.isArray(st) ? { on: st } : (st && typeof st === 'object' ? st : {}); }
+    return mem[k];
+  }
   // Mémoire durable dans le navigateur du lecteur (rien n'est envoyé nulle part)
   function stored(s) {
     try { var v = window.localStorage.getItem('fs:' + (meta.name || 'fiche') + ':' + key(s)); return v ? JSON.parse(v) : null; } catch (e) { return null; }
   }
   function persist(s, v) {
     try { window.localStorage.setItem('fs:' + (meta.name || 'fiche') + ':' + key(s), JSON.stringify(v)); } catch (e) { }
+  }
+  // Profil(s) majoritaire(s) d'un questionnaire (plusieurs en cas d'égalité)
+  function qcmWinners(profs, ans) {
+    var c = profs.map(function () { return 0; }), win = [];
+    (ans || []).forEach(function (k) { if (k != null && c[k] != null) c[k]++; });
+    var mx = Math.max.apply(null, c);
+    c.forEach(function (v, k) { if (v === mx) win.push(k); });
+    return win;
   }
   function head(s) {
     var empty = !String(s.title || '').trim();
@@ -302,7 +314,9 @@
           '<span class="chap-txt"><span class="chap-n">Chapitre ' + k + '</span><span class="chap-t">' + title(c.title) + '</span>' +
           (c.subtitle ? '<span class="chap-s">' + esc(c.subtitle) + '</span>' : '') +
           '<span class="chap-m">' + time + n + ' écran' + (n > 1 ? 's' : '') + '</span></span></button></li>';
-      }).join('') + '</ol>';
+      }).join('') + '</ol>' +
+        '<div class="pdf-box"><button type="button" class="btn" id="pdf-btn">Télécharger la fiche métier</button>' +
+        '<p class="hint">Un document PDF avec les textes de la fiche et tes réponses (cases cochées, quiz, tests…), sans images ni vidéos. Dans la fenêtre qui s’ouvre, choisis « Enregistrer au format PDF ».</p></div>';
     },
     plus: function (s) {
       return head(s) + (s.intro ? rich(s.intro) : '') + '<div class="more">' + items(s).map(function (c) {
@@ -379,17 +393,26 @@
       });
     },
     quiz: function (el, s) {
-      var fb = el.querySelector('#qfb'), opts = el.querySelectorAll('.opt');
-      el.querySelector('#qcheck').addEventListener('click', function () {
+      var m = M(s), fb = el.querySelector('#qfb'), opts = el.querySelectorAll('.opt'), ci = +s.correct || 0;
+      function verify() {
         var chosen = null;
         opts.forEach(function (o) { o.classList.remove('ok', 'ko'); if (o.querySelector('input').checked) chosen = o; });
-        if (!chosen) { fb.className = 'feedback info'; fb.textContent = 'Choisis une réponse avant de vérifier.'; return; }
-        var good = +chosen.dataset.i === (+s.correct || 0);
+        if (!chosen) { fb.className = 'feedback info'; fb.textContent = 'Choisis une réponse avant de vérifier.'; return false; }
+        var good = +chosen.dataset.i === ci;
         chosen.classList.add(good ? 'ok' : 'ko');
-        if (!good) opts[+s.correct || 0].classList.add('ok');
+        if (!good) opts[ci].classList.add('ok');
         fb.className = 'feedback ' + (good ? 'ok' : 'ko');
-        fb.innerHTML = esc(good ? 'Bien vu ! ' : 'Pas tout à fait. La bonne réponse est : « ' + (s.answers[+s.correct || 0] || '') + ' ». ') + san(s.explanation || '');
+        fb.innerHTML = esc(good ? 'Bien vu ! ' : 'Pas tout à fait. La bonne réponse est : « ' + (s.answers[ci] || '') + ' ». ') + san(s.explanation || '');
+        return true;
+      }
+      opts.forEach(function (o, i) {
+        o.querySelector('input').addEventListener('change', function () {
+          m.sel = i; m.checked = false; persist(s, m);
+          opts.forEach(function (x) { x.classList.remove('ok', 'ko'); }); fb.className = 'feedback'; fb.textContent = '';
+        });
       });
+      el.querySelector('#qcheck').addEventListener('click', function () { if (verify()) { m.checked = true; persist(s, m); } });
+      if (m.sel != null && opts[m.sel]) { opts[m.sel].querySelector('input').checked = true; if (m.checked) verify(); }
     },
     carrousel: function (el, s) {
       var m = M(s), it = items(s).filter(function (x) { return safeImg(x.image); }), n = it.length;
@@ -418,13 +441,13 @@
     },
     coche: function (el, s) {
       var m = M(s), boxes = [].slice.call(el.querySelectorAll('.chk input')), n = boxes.length, cnt = el.querySelector('#ck-count');
-      m.on = (m.on || stored(s) || []).filter(function (k) { return k < n; });
+      m.on = (m.on || []).filter(function (k) { return k < n; });
       function upd() { cnt.textContent = m.on.length ? m.on.length + ' coché' + (m.on.length > 1 ? 's' : '') + ' sur ' + n : ''; }
       boxes.forEach(function (b, i) {
         b.checked = m.on.indexOf(i) > -1;
         b.addEventListener('change', function () {
           m.on = boxes.map(function (x, k) { return x.checked ? k : -1; }).filter(function (k) { return k >= 0; });
-          persist(s, m.on); upd();
+          persist(s, m); upd();
         });
       });
       upd();
@@ -433,7 +456,7 @@
       var m = M(s), cards = items(s), n = cards.length, busy = false;
       var stack = el.querySelector('#sw-stack'), nEl = el.querySelector('#sw-n'), live = el.querySelector('#sw-live'), res = el.querySelector('#sw-res');
       var btns = el.querySelector('.sw-btns'), help = el.querySelector('.sw-help'), root = el.querySelector('#sw');
-      m.ans = m.ans || [];
+      m.ans = (m.ans || []).slice(0, n);
       function draw(announce) {
         var i = m.ans.length;
         if (i >= n) return finish(announce);
@@ -451,14 +474,14 @@
           (y ? '<ul class="kept" aria-label="Cartes gardées">' + kept.map(function (c) { return '<li><span aria-hidden="true">✓</span>' + esc(c.text) + '</li>'; }).join('') + '</ul>' : '') +
           '<div class="feedback ' + (ok ? 'ok' : 'reo') + '"><strong>' + (ok ? 'Ce métier pourrait te correspondre' : 'Et si tu explorais d’autres pistes ?') + '</strong>' + rich(ok ? s.resultYes : s.resultNo) + '</div>' +
           '<button type="button" class="btn sec" id="sw-redo">Recommencer le tri</button>';
-        res.querySelector('#sw-redo').addEventListener('click', function () { m.ans = []; draw(true); el.querySelector('#sw-yes').focus({ preventScroll: true }); });
+        res.querySelector('#sw-redo').addEventListener('click', function () { m.ans = []; persist(s, m); draw(true); el.querySelector('#sw-yes').focus({ preventScroll: true }); });
         if (announce) res.querySelector('#sw-rt').focus({ preventScroll: true });
       }
       function decide(yes, card) {
         if (busy) return; busy = true;
         card = card || stack.querySelector('#sw-card');
         card.classList.add(yes ? 'out-yes' : 'out-no');
-        var done = function () { m.ans.push(yes); busy = false; draw(true); };
+        var done = function () { m.ans.push(yes); persist(s, m); busy = false; draw(true); };
         if (reduce) done(); else setTimeout(done, 220);
       }
       function bind(card) {
@@ -490,7 +513,7 @@
       if (!profs.length || !qs.length) { box.innerHTML = '<p class="hint">Ce questionnaire est incomplet.</p>'; return; }
       var m = M(s);
       function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-      m.order = m.order || qs.map(function (q) {
+      if (!m.order || m.order.length !== qs.length) m.order = qs.map(function (q) {
         var o = []; for (var k = 0; k < profs.length && k < 4; k++) if (String(q[LT[k]] || '').trim()) o.push(k);
         return shuffle(o);
       });
@@ -504,20 +527,17 @@
           }).join('') + '</fieldset><div class="qnav">' + (m.step ? '<button type="button" class="btn sec" id="qprev">← Précédent</button>' : '<span></span>') +
           '<button type="button" class="btn" id="qnext"' + (sel == null ? ' disabled' : '') + '>' + (m.step === qs.length - 1 ? 'Voir mon résultat' : 'Suivant →') + '</button></div>';
         var nx = box.querySelector('#qnext');
-        box.querySelectorAll('input').forEach(function (r) { r.addEventListener('change', function () { m.ans[m.step] = +r.value; nx.disabled = false; }); });
-        nx.addEventListener('click', function () { m.step++; draw(true); });
-        var pv = box.querySelector('#qprev'); if (pv) pv.addEventListener('click', function () { m.step--; draw(true); });
+        box.querySelectorAll('input').forEach(function (r) { r.addEventListener('change', function () { m.ans[m.step] = +r.value; persist(s, m); nx.disabled = false; }); });
+        nx.addEventListener('click', function () { m.step++; persist(s, m); draw(true); });
+        var pv = box.querySelector('#qprev'); if (pv) pv.addEventListener('click', function () { m.step--; persist(s, m); draw(true); });
         if (focus) box.querySelector('#qq').focus({ preventScroll: true });
       }
       function result(focus) {
-        var c = profs.map(function () { return 0; }), win = [];
-        m.ans.forEach(function (k) { if (k != null && c[k] != null) c[k]++; });
-        var mx = Math.max.apply(null, c);
-        c.forEach(function (v, k) { if (v === mx) win.push(k); });
+        var win = qcmWinners(profs, m.ans);
         box.innerHTML = '<h3 class="qres" tabindex="-1" id="qq">' + (win.length > 1 ? 'Tu te reconnais dans plusieurs profils' : 'Ton résultat') + '</h3>' +
           win.map(function (k) { return '<div class="more-card"><h3>' + esc(profs[k].name || 'Profil ' + String.fromCharCode(65 + k)) + '</h3>' + rich(profs[k].feedback) + '</div>'; }).join('') +
           '<button type="button" class="btn sec" id="qredo">Refaire le questionnaire</button>';
-        box.querySelector('#qredo').addEventListener('click', function () { delete mem[key(s)]; I.qcm(el, s); box.querySelector('#qq').focus({ preventScroll: true }); });
+        box.querySelector('#qredo').addEventListener('click', function () { delete mem[key(s)]; persist(s, {}); I.qcm(el, s); box.querySelector('#qq').focus({ preventScroll: true }); });
         if (focus) box.querySelector('#qq').focus({ preventScroll: true });
       }
       draw(false);
@@ -526,6 +546,8 @@
       el.querySelectorAll('.chap').forEach(function (b) {
         b.addEventListener('click', function () { go(first[+b.dataset.c], true); });
       });
+      var pb = el.querySelector('#pdf-btn');
+      if (pb) pb.addEventListener('click', openPrint);
     },
     moins: function (el) {
       el.querySelectorAll('.acc-btn').forEach(function (b) {
@@ -537,6 +559,140 @@
       });
     }
   };
+
+  /* ---------- Fiche à télécharger (PDF) ----------
+     Aucune bibliothèque : on construit un document mis en page (Poppins, logos, mentions FSE+) qui s'ouvre dans un nouvel onglet
+     et se lance à l'impression ; le jeune choisit « Enregistrer au format PDF ». Sans images ni vidéos, avec ses réponses.
+     Rien n'est envoyé : tout est calculé sur l'appareil. */
+  var LOGOS = /*LOGOS*/{};
+  var PRINT_CSS = /*PRINTCSS*/'';
+  var MENTION = 'Fibre Sociale est un projet régional d’orientation vers les métiers du travail social cofinancé par l’Union européenne au titre du Fonds social européen plus (FSE+), dans le cadre du Programme Hauts-de-France FEDER-FSE+-FTJ 2021-2027.';
+
+  function pdfScreen(s) {
+    var m = M(s), out = '', L = ['a', 'b', 'c', 'd'], it = items(s), n;
+    var h3 = '<h3>' + (plain(s.title).trim() ? title(s.title) : esc(LABELS[s.type] || '')) + '</h3>';
+    if (s.intro && s.type !== 'swipe' && s.type !== 'coche' && s.type !== 'points') out += rich(s.intro);
+    switch (s.type) {
+      case 'textimage':
+        out += rich(s.text) + (s.retenir ? '<div class="callout"><b>À retenir</b>' + rich(s.retenir) + '</div>' : '');
+        break;
+      case 'video':
+        var e = parseEmbed(s.url);
+        out += '<p class="note">' + (e ? 'Vidéo (non incluse dans ce document) : <span class="url">' + esc(e.link) + '</span>' : 'Vidéo à venir.') + '</p>' +
+          (s.transcript ? '<div class="it"><b>Résumé de la vidéo</b>' + rich(s.transcript) + '</div>' : '');
+        break;
+      case 'cartes':
+        out += '<div class="grid2">' + it.map(function (c) { return '<div class="cd"><b>' + esc(c.front) + '</b>' + '<p>' + san(c.back) + '</p></div>'; }).join('') + '</div>';
+        break;
+      case 'onglets':
+        out += it.map(function (t) { return '<div class="it"><b>' + esc(t.name) + '</b>' + rich(t.text) + '</div>'; }).join('');
+        break;
+      case 'journee':
+        out += '<ol class="tl">' + it.map(function (t) { return '<li><b class="tm">' + esc(t.time) + '</b> ' + san(t.text) + '</li>'; }).join('') + '</ol>';
+        break;
+      case 'points':
+        out += '<ol class="bul">' + (s.points || []).map(function (p) { return '<li>' + san(p.text) + '</li>'; }).join('') + '</ol>';
+        break;
+      case 'citation':
+        out += '<blockquote>' + san(s.quote) + '</blockquote>' + ((s.author || s.role) ? '<p class="who">' + (s.author ? '<b>' + esc(s.author) + '</b>' : '') + (s.role ? ' · ' + esc(s.role) : '') + '</p>' : '');
+        break;
+      case 'puces':
+        out += '<' + (s.style === 'ol' ? 'ol' : 'ul') + ' class="bul">' + it.map(function (x) { return '<li>' + san(x.text) + '</li>'; }).join('') + '</' + (s.style === 'ol' ? 'ol' : 'ul') + '>';
+        break;
+      case 'carrousel':
+        var caps = it.map(function (x, k) { return x.caption ? '<li>' + san(x.caption) + '</li>' : ''; }).join('');
+        out += '<p class="note">Suite d’images (non incluses dans ce document).</p>' + (caps ? '<ol class="bul">' + caps + '</ol>' : '');
+        break;
+      case 'dialogue':
+        out += '<div class="dlg">' + it.map(function (l) { var b = l.who === 'B'; return '<p class="' + (b ? 'r' : 'l') + '"><b>' + esc(b ? (s.nameB || 'Personne 2') : (s.nameA || 'Personne 1')) + ' :</b> ' + san(l.text) + '</p>'; }).join('') + '</div>';
+        break;
+      case 'moins':
+        out += it.map(function (x) { return '<div class="it"><b>' + esc(x.title) + '</b>' + rich(x.text) + '</div>'; }).join('');
+        break;
+      case 'quiz':
+        var ci = +s.correct || 0, ans = s.answers || [];
+        out += '<p class="q">' + san(s.question) + '</p><ul class="opts">' + ans.map(function (a, i) {
+          var mine = m.sel === i, cls = mine ? (m.checked ? (i === ci ? ' ok' : ' ko') : ' me') : (m.checked && i === ci ? ' ok' : '');
+          return '<li class="' + cls.trim() + '"><span class="mk">' + (mine ? '●' : '○') + '</span> ' + esc(a) + (mine ? ' <em>(ta réponse)</em>' : '') + (m.checked && i === ci ? ' <em>(bonne réponse)</em>' : '') + '</li>';
+        }).join('') + '</ul>' +
+          (m.checked ? '<div class="callout"><b>' + (m.sel === ci ? 'Bien vu !' : 'Pas tout à fait.') + '</b>' + rich(s.explanation) + '</div>' : '<p class="note">' + (m.sel != null ? 'Réponse non vérifiée.' : 'Pas encore répondu.') + '</p>');
+        break;
+      case 'qcm':
+        var qs = s.questions || [], pr = s.profiles || [], got = (m.ans || []).filter(function (x) { return x != null; }).length;
+        if (qs.length && (m.step || 0) >= qs.length) {
+          var win = qcmWinners(pr, m.ans);
+          out += '<div class="res"><b>' + (win.length > 1 ? 'Tu te reconnais dans plusieurs profils' : 'Ton résultat') + '</b>' + win.map(function (k) {
+            return '<div class="prof"><b>' + esc(pr[k].name || 'Profil ' + String.fromCharCode(65 + k)) + '</b>' + rich(pr[k].feedback) + '</div>';
+          }).join('') + '</div>';
+        } else out += '<p class="note">' + (got ? 'Questionnaire non terminé (' + got + ' réponse' + (got > 1 ? 's' : '') + ' sur ' + qs.length + ').' : 'Questionnaire non réalisé.') + '</p>';
+        if (got) out += '<ol class="qa">' + qs.map(function (q, i) {
+          var a = (m.ans || [])[i];
+          return '<li>' + san(q.question) + '<div class="ans">' + (a != null ? 'Ta réponse : ' + esc(q[L[a]]) : '<i>Pas de réponse</i>') + '</div></li>';
+        }).join('') + '</ol>';
+        break;
+      case 'coche':
+        n = (m.on || []).length;
+        out += (s.intro ? rich(s.intro) : '') + '<ul class="chk">' + it.map(function (x, i) { var on = (m.on || []).indexOf(i) > -1; return '<li class="' + (on ? 'on' : '') + '"><span class="box">' + (on ? '✓' : '') + '</span>' + esc(x.text) + '</li>'; }).join('') + '</ul>' +
+          '<p class="note">' + (n ? n + ' proposition' + (n > 1 ? 's' : '') + ' cochée' + (n > 1 ? 's' : '') + ' sur ' + it.length + '.' : 'Aucune case cochée.') + '</p>';
+        break;
+      case 'swipe':
+        var tri = m.ans || [], nn = it.length, kept = it.filter(function (c, i) { return tri[i] === true; }), drop = it.filter(function (c, i) { return tri[i] === false; });
+        out += (s.intro ? rich(s.intro) : '');
+        if (tri.length >= nn && nn) {
+          out += '<div class="res"><b>' + (kept.length ? 'Tu as gardé ' + kept.length + ' carte' + (kept.length > 1 ? 's' : '') + ' sur ' + nn : 'Tu n’as gardé aucune carte') + '</b>' +
+            '<p><b>' + (kept.length ? 'Ce métier pourrait te correspondre' : 'Et si tu explorais d’autres pistes ?') + '</b></p>' + rich(kept.length ? s.resultYes : s.resultNo) + '</div>';
+        } else out += '<p class="note">' + (tri.length ? 'Tri non terminé (' + tri.length + ' carte' + (tri.length > 1 ? 's' : '') + ' sur ' + nn + ').' : 'Tri non réalisé.') + '</p>';
+        if (kept.length) out += '<p class="sub">' + esc(s.yes || 'Je garde') + '</p><ul class="chk kept">' + kept.map(function (c) { return '<li class="on"><span class="box">✓</span>' + esc(c.text) + '</li>'; }).join('') + '</ul>';
+        if (drop.length) out += '<p class="sub">' + esc(s.no || 'Je ne garde pas') + '</p><ul class="chk">' + drop.map(function (c) { return '<li><span class="box"></span>' + esc(c.text) + '</li>'; }).join('') + '</ul>';
+        break;
+      case 'etoi':
+        out += '<p class="q">' + san(s.question) + '</p>' + (String(s.pistes || '').trim() ? '<ul class="bul">' + String(s.pistes).split(/\r?\n/).filter(function (x) { return x.trim(); }).map(function (x) { return '<li>' + san(x) + '</li>'; }).join('') + '</ul>' : '') +
+          '<p class="sub">Mes notes</p><div class="lines"><i></i><i></i><i></i><i></i></div>';
+        break;
+      case 'plus':
+        out += '<div class="grid2">' + it.map(function (c) {
+          var u = String(c.url || '').trim();
+          return '<div class="cd"><b>' + esc(c.title) + '</b>' + rich(c.text) + (u ? '<p class="url">' + (c.label ? esc(c.label) + ' : ' : '') + esc(u.replace(/^mailto:|^tel:/i, '')) + '</p>' : '') + '</div>';
+        }).join('') + '</div>';
+        break;
+    }
+    return '<section class="sc">' + h3 + out + '</section>';
+  }
+
+  function pdfDoc() {
+    function logo(k, alt, cls) { return LOGOS[k] ? '<img class="' + cls + '" src="' + LOGOS[k] + '" alt="' + esc(alt) + '">' : ''; }
+    var style = (document.querySelector('style') || {}).textContent || '', fonts = (style.match(/@font-face\{[^}]*\}/g) || []).join('\n');
+    var crayon = getComputedStyle(document.documentElement).getPropertyValue('--crayon');
+    var cs = coverScr, tags = [cs.tag1, cs.tag2, cs.tag3].filter(Boolean), k = 0;
+    var date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    var body = '<div class="cov">' + (cs.kicker ? '<p class="kick">' + esc(cs.kicker) + '</p>' : '') + '<h1>' + title(cs.title) + '</h1>' +
+      (cs.tagline ? '<p class="lead">' + san(cs.tagline) + '</p>' : '') + (tags.length ? '<ul class="chips">' + tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
+      '<p class="gen">Document créé le ' + esc(date) + ' sur ton appareil, avec tes réponses. Rien n’est envoyé : tu peux le conserver ou le partager avec tes proches.</p></div>';
+    chapters.forEach(function (c) {
+      var sc = c.screens || []; if (!sc.length) return; k++;
+      body += '<section class="chp"><div class="chh"><span class="cn">Chapitre ' + k + (+c.readingTime > 0 ? ' · ' + (+c.readingTime) + ' min' : '') + '</span><h2>' + title(c.title) + '</h2>' + (c.subtitle ? '<p>' + esc(c.subtitle) + '</p>' : '') + '</div>' + sc.map(pdfScreen).join('') + '</section>';
+    });
+    var header = '<div class="hd">' + logo('fs', 'Fibre Sociale', 'hl') + '<div class="ht">' + esc(ficheName) + '</div></div>';
+    var footer = '<div class="ft"><div class="logos">' + logo('fs', 'Fibre Sociale', 'l-fs') + logo('ue', 'Cofinancé par l’Union européenne', 'l-ue') + logo('region', 'Région Hauts-de-France', 'l-region') +
+      logo('apradis', 'APRADIS', 'l-apradis') + logo('crfpe', 'CRFPE', 'l-crfpe') + logo('irts', 'IRTS Hauts-de-France', 'l-irts') + logo('ofre', 'OFRE', 'l-ofre') + '</div><p class="mention">' + esc(MENTION) + '</p></div>';
+    var script = '(function(){var b=document.getElementById("pr");if(b)b.addEventListener("click",function(){window.print()});var c=document.getElementById("cl");if(c)c.addEventListener("click",function(){window.close()});' +
+      'window.addEventListener("load",function(){var go=function(){setTimeout(function(){window.print()},350)};(document.fonts&&document.fonts.ready)?document.fonts.ready.then(go):go()})})();';
+    return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc('Fiche métier – ' + ficheName) + '</title><style>' + fonts + '\n:root{--crayon:' + crayon + '}\n' + PRINT_CSS + '</style></head><body>' +
+      '<div class="toolbar"><button type="button" id="pr">Enregistrer en PDF (imprimer)</button><span>Dans la fenêtre d’impression, choisis « Enregistrer au format PDF » comme imprimante.</span><button type="button" id="cl" class="sec">Fermer</button></div>' +
+      '<div class="paper"><table class="doc"><thead><tr><td>' + header + '</td></tr></thead><tfoot><tr><td><div class="fsp"></div></td></tr></tfoot><tbody><tr><td>' + body + '</td></tr></tbody></table>' +
+      '<div class="ft-fixed">' + footer + '</div></div><script>' + script + '<\/script></body></html>';
+  }
+
+  function openPrint() {
+    var html = pdfDoc(), w = null, url = '';
+    try { url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })); w = window.open(url, '_blank'); } catch (e) { w = null; }
+    if (w) { setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { } }, 120000); return; }
+    // fenêtre bloquée : repli par un cadre caché qui lance l'impression
+    var f = document.createElement('iframe');
+    f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0';
+    f.srcdoc = html; document.body.appendChild(f);
+    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 120000);
+  }
 
   /* ---------- Cadre : barre, bandeau, menu du chapitre, navigation ---------- */
   root.innerHTML =

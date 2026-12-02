@@ -256,6 +256,10 @@ details.tr .in{padding:0 18px 12px}
   .chap-img img{width:100%;height:120px}
 }
 
+/* Bouton « Télécharger la fiche métier » (écran des chapitres) */
+.pdf-box{margin:18px 0 4px;padding:16px 18px;background:var(--panel);border:1.5px solid var(--line);border-radius:var(--r-block);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.pdf-box .hint{margin:0!important;font-size:.82rem}
+
 /* ---------- Citation ---------- */
 .quote{margin:0;padding:20px 24px;background:var(--panel);border:1.5px solid var(--line);border-radius:var(--r-block)}
 .quote::before{content:"“";display:block;font-size:4rem;line-height:.7;font-weight:900;color:var(--blue);height:.5em;transform-origin:0 100%;animation:wobble 4s ease-in-out infinite}

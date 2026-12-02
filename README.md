@@ -17,6 +17,7 @@ Guides : [rédacteurs](docs/guide-redacteur.md) · [administrateur du site](docs
 |---|---|
 | `index.html`, `editor/` | l'éditeur (formulaires, aperçu, contrôles, export) |
 | `runtime/runtime.{css,js}`, `runtime/template.html` | gabarit de la fiche exportée (sources lisibles) |
+| `runtime/print.css`, `runtime/logos/` | mise en page du PDF « Télécharger la fiche métier » et logos (WebP), intégrés à `runtime.js` par `build.mjs` |
 | `runtime/fonts/` | Poppins (woff2), intégrée en base64 à l'export par `build.mjs` |
 | `runtime/bundle.js` | **généré** : gabarit + exemple regroupés pour que l'éditeur marche sans serveur |
 | `examples/fiche-eje.json` | fiche exemple (EJE) |

@@ -1,0 +1,109 @@
+/* Document « Télécharger la fiche métier » : mise en page A4 dans la charte (Poppins, bleu, lavande, trait de crayon doré).
+   Injecté dans runtime.js par build.mjs. En-tête (logo + titre) et pied de page (logos + mentions FSE+) répétés sur chaque page. */
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:root{--blue:#4e41ff;--ink:#262535;--muted:#69647d;--lav:#e4e2ff;--line:#d9d4f5;--jaune:#ffca3b;--jaune-pale:#ffeab6;--warm:#814316;--ok:#1b6b3a;--ko:#a1261c;--panel:linear-gradient(165deg,#fff 0%,#efedff 100%)}
+@page{size:A4;margin:11mm 13mm}
+html{background:var(--lav)}
+body{margin:0;font:400 9.6pt/1.5 Poppins,system-ui,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--lav)}
+.toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px;background:var(--blue);color:#fff;font-size:.85rem}
+.toolbar span{flex:1;min-width:200px}
+.toolbar button{min-height:40px;padding:6px 18px;border:2px solid #fff;border-radius:14px;background:#fff;color:var(--blue);font:700 .9rem Poppins,system-ui,sans-serif;cursor:pointer}
+.toolbar button.sec{background:none;color:#fff}
+.paper{max-width:210mm;margin:12px auto;padding:11mm 13mm 8mm;background:#fff;box-shadow:0 4px 30px rgba(38,37,53,.2)}
+table.doc{width:100%;border-collapse:collapse}
+table.doc>thead{display:table-header-group}
+table.doc>tfoot{display:table-footer-group}
+table.doc td{padding:0;vertical-align:top}
+img{max-width:100%}
+b,strong{font-weight:700}
+mark{background:var(--crayon) no-repeat 0 100%/100% .34em;color:inherit;padding:0 .04em .1em;margin:0 -.02em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+a{color:var(--blue)}
+
+/* En-tête : logo Fibre Sociale à gauche, titre de la fiche à sa droite */
+.hd{display:flex;align-items:center;gap:5mm;padding-bottom:3mm;margin-bottom:5mm;border-bottom:.35mm solid var(--line)}
+.hd .hl{height:14mm;width:auto;flex:none}
+.ht{font-weight:900;font-size:15pt;line-height:1.1;letter-spacing:-.035em;color:var(--blue)}
+
+/* Pied de page : logos obligatoires et mentions du projet */
+.ft{padding-top:2.5mm;border-top:.35mm solid var(--line);background:#fff}
+.logos{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2mm 3.5mm}
+.logos img{display:block;width:auto}
+.l-fs{height:10mm}.l-ue{height:9mm}.l-region{height:7.5mm}.l-apradis{height:8mm}.l-crfpe{height:8mm}.l-irts{height:8mm}.l-ofre{height:7.5mm}
+.mention{margin:2mm 0 0;font-size:6.8pt;line-height:1.35;color:var(--ink)}
+.fsp{height:30mm}
+
+/* Couverture */
+.cov{padding:6mm 7mm 5mm;margin-bottom:6mm;background:var(--panel);border:.3mm solid var(--line);border-radius:7mm}
+.kick{display:inline-block;margin:0 0 3mm;padding:1mm 4mm;background:var(--jaune);color:#3222ff;border-radius:99px;font-size:7.5pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.cov h1{margin:0 0 3mm;font-weight:900;font-size:25pt;line-height:1.08;letter-spacing:-.045em;color:var(--blue)}
+.lead{margin:0 0 3mm;font-size:11pt;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:2mm;margin:0 0 3mm;padding:0;list-style:none}
+.chips li{padding:.6mm 3.5mm;border:.3mm solid var(--blue);border-radius:99px;background:#fff;color:var(--blue);font-size:8.5pt;font-weight:700}
+.gen{margin:2mm 0 0;font-size:7.5pt;color:var(--muted)}
+
+/* Chapitres et écrans */
+.chp{margin-bottom:4mm}
+.chh{margin:6mm 0 3mm;padding:3mm 5mm;background:var(--blue);color:#fff;border-radius:5mm;break-after:avoid}
+.chh .cn{font-size:7.5pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.chh h2{margin:0;font-weight:900;font-size:16pt;line-height:1.1;letter-spacing:-.035em;color:#fff}
+.chh p{margin:1mm 0 0;font-size:9pt}
+.chh mark{background:none;border-bottom:.7mm solid var(--jaune);padding:0;margin:0}
+.sc{margin:0 0 5mm;padding:0 0 1mm;orphans:3;widows:3;break-inside:avoid}
+.sc h3{margin:0 0 2mm;padding-bottom:1mm;font-weight:900;font-size:12pt;line-height:1.2;letter-spacing:-.03em;color:var(--blue);border-bottom:.3mm solid var(--line);break-after:avoid}
+.sc p{margin:0 0 2mm}
+.sc ul,.sc ol{margin:0 0 2mm;padding-left:5mm}
+.sc li{margin:0 0 1mm;break-inside:avoid}
+.note{color:var(--muted);font-size:8.5pt}
+.url{font-size:8.5pt;color:var(--blue);word-break:break-all}
+.sub{margin:2mm 0 1mm!important;font-weight:700;color:var(--blue)}
+.q{font-weight:700;font-size:10.5pt}
+.callout{margin:2mm 0;padding:2.5mm 4mm;background:var(--jaune-pale);border:.3mm solid var(--jaune);border-radius:3.5mm;color:var(--warm);break-inside:avoid}
+.callout b{display:block}
+.callout p{margin:0 0 1mm}
+.it,.cd{margin:0 0 2.5mm;padding:2.5mm 4mm;background:var(--panel);border:.3mm solid var(--line);border-radius:3.5mm;break-inside:avoid}
+.it b,.cd b{display:block;color:var(--blue)}
+.it p:last-child,.cd p:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 3mm}
+.tl{list-style:none;padding:0!important;border-left:.7mm solid var(--line);margin-left:1mm!important}
+.tl li{padding-left:4mm;margin-bottom:2mm}
+.tm{color:var(--blue);margin-right:1mm}
+.bul li::marker{color:var(--blue);font-weight:700}
+blockquote{margin:0 0 2mm;padding:3mm 5mm;background:var(--panel);border:.3mm solid var(--line);border-radius:4mm;font-size:11pt;font-weight:600}
+blockquote:before{content:"“";color:var(--blue);font-weight:900;margin-right:1mm}
+.who{color:var(--muted);font-size:8.5pt}
+.dlg p{margin:0 0 1.5mm;padding:1.8mm 4mm;border-radius:4mm 4mm 4mm 1mm;background:var(--lav)}
+.dlg p.r{margin-left:14mm;background:var(--blue);color:#fff;border-radius:4mm 4mm 1mm 4mm}
+.dlg p.r b{color:#fff}
+.dlg b{color:var(--blue)}
+
+/* Choix du jeune */
+.opts{list-style:none;padding:0!important}
+.opts li{margin:0 0 1.5mm;padding:1.5mm 3.5mm;border:.3mm solid var(--line);border-radius:3mm}
+.opts li.me{border-color:var(--blue);background:#efedff}
+.opts li.ok{border-color:var(--ok);background:#e4f5ea}
+.opts li.ko{border-color:var(--ko);background:#fdecea}
+.opts .mk{color:var(--blue);margin-right:1mm}
+.opts em{color:var(--muted);font-size:8pt}
+.res{margin:0 0 3mm;padding:3mm 5mm;background:var(--panel);border:.3mm solid var(--blue);border-radius:4mm;break-inside:avoid}
+.res>b{display:block;color:var(--blue);font-size:10.5pt}
+.res p{margin:1mm 0}
+.prof{margin-top:1.5mm}
+.prof>b{color:var(--blue)}
+.qa{padding-left:5mm}
+.qa .ans{color:var(--muted);font-size:8.8pt}
+.chk{list-style:none;padding:0!important}
+.chk li{display:flex;align-items:flex-start;gap:2.5mm;margin-bottom:1.5mm}
+.box{flex:none;display:inline-flex;align-items:center;justify-content:center;width:4mm;height:4mm;margin-top:.5mm;border:.35mm solid var(--blue);border-radius:1mm;font-size:8pt;font-weight:700;color:#fff;line-height:1}
+.chk li.on .box{background:var(--blue)}
+.lines i{display:block;height:7.5mm;border-bottom:.3mm dotted var(--muted)}
+
+@media print{
+  html,body{background:#fff}
+  .toolbar{display:none}
+  .paper{max-width:none;margin:0;padding:0;box-shadow:none}
+  .ft-fixed{position:fixed;left:0;right:0;bottom:0}
+}
+@media screen{
+  .fsp{display:none}
+  .ft-fixed{margin-top:8mm}
+}
