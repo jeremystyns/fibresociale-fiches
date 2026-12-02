@@ -156,3 +156,9 @@ select:focus{border-color:var(--blue)}
 .chap-h .tools .fold:hover{background:rgba(255,255,255,.22)}
 .chap.collapsed{padding-bottom:0}
 .chap.collapsed .chap-h{border-radius:13px}
+
+/* Hauteur de l'aperçu, modifiable sur la ligne sous l'aperçu */
+.frame-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0}
+.frame-info .fi-h:focus-visible{outline-offset:1px}
+.frame-info .fi-h{width:5.2em;padding:3px 6px;border:2px solid var(--line);border-radius:8px;background:#fff;font-weight:700;color:var(--ink)}
+.frame-info .fi-h:focus{border-color:var(--blue)}

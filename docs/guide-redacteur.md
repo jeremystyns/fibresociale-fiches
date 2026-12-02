@@ -24,5 +24,9 @@ Tu n'as besoin d'aucun accès au site : tu composes la fiche dans l'éditeur, pu
 - **Enregistrer** télécharge un fichier `.json` : c'est ton projet. **Ouvrir…** le recharge, sur n'importe quel ordinateur.
 - Pour travailler à plusieurs, échangez-vous ce fichier (un seul rédacteur à la fois).
 
-## 4. Publier
-Clique sur **Contrôler et exporter**. Corrige les points « À corriger », regarde les « À vérifier », puis télécharge le fichier HTML et transmets-le à l'administrateur avec le titre d'accessibilité indiqué.
+## 4. Exporter
+Clique sur **Contrôler et exporter**. Corrige les points « À corriger » (un clic sur le point t'amène à l'écran concerné) et regarde les « À vérifier ». Puis choisis :
+- **Télécharger le fichier HTML**, ou
+- **Copier le code HTML** complet, à coller dans l'élément « Intégrer un code » du site.
+
+Sous l'aperçu, tu peux changer la hauteur affichée (« Mobile : 375 × **640** px ») pour voir la fiche à la hauteur prévue sur le site ; chaque vue (mobile, ordinateur) garde sa valeur.

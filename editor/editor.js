@@ -794,7 +794,6 @@
     if (state.meta.name) return state.meta.name;
     return plain(state.cover.title) || 'Fiche métier';
   }
-  function iframeTitle() { return state.meta.iframeTitle || ('Fiche métier : ' + displayName()); }
   function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function buildHtml(start) {
     var data = { format: 'fibresociale-fiche', version: 2, meta: { name: displayName() }, cover: state.cover, intro: state.intro, chapters: state.chapters };
@@ -811,8 +810,24 @@
     elFrame.style.width = w + 'px'; elFrame.style.height = hh + 'px';
     elFrame.style.transform = 'scale(' + sc + ')';
     elFit.style.width = Math.round(w * sc) + 'px'; elFit.style.height = Math.round(hh * sc) + 'px';
-    $('#frame-info').textContent = (mode === 'mobile' ? 'Mobile' : 'Ordinateur') + ' : ' + w + ' × ' + hh + ' px' + (sc < 1 ? ' (réduit à ' + Math.round(sc * 100) + ' % pour tenir dans la fenêtre)' : '');
+    $('#fi-mode').textContent = mode === 'mobile' ? 'Mobile' : 'Ordinateur';
+    $('#fi-w').textContent = w;
+    var inp = $('#fi-h'); if (document.activeElement !== inp) inp.value = hh;
+    $('#fi-scale').textContent = sc < 1 ? '(affiché à ' + Math.round(sc * 100) + ' %)' : '';
   }
+  // La hauteur de l'aperçu se règle directement sur la ligne « Mobile : 375 × 640 px » (une valeur par vue)
+  (function () {
+    var inp = $('#fi-h'), saveH = debounce(save, 400);
+    function key() { return mode === 'mobile' ? 'heightMobile' : 'heightDesktop'; }
+    inp.addEventListener('input', function () {
+      var v = Math.round(+inp.value);
+      if (v >= 200 && v <= 2000) { state.meta[key()] = v; fit(); saveH(); }
+    });
+    inp.addEventListener('change', function () {
+      var v = Math.max(200, Math.min(2000, Math.round(+inp.value) || 640));
+      state.meta[key()] = v; inp.value = v; fit(); save();
+    });
+  })();
   function refreshPreview(now) {
     fit();
     elFrame.setAttribute('title', 'Aperçu de la fiche');
@@ -915,7 +930,7 @@
     var issues = check(), html = buildHtml(), name = 'fiche-' + slug(displayName()) + '.html';
     var errs = issues.filter(function (x) { return x.lvl === 'error'; }).length, warns = issues.filter(function (x) { return x.lvl === 'warn'; }).length;
     var box = $('#exp-checks'); box.innerHTML = '';
-    $('#exp-summary').textContent = errs ? errs + ' point(s) à corriger avant de publier' + (warns ? ', ' + warns + ' à vérifier.' : '.') : warns ? 'Aucune erreur. ' + warns + ' point(s) à vérifier.' : 'Tous les contrôles sont passés.';
+    $('#exp-summary').textContent = errs ? errs + ' point(s) à corriger avant d’exporter' + (warns ? ', ' + warns + ' à vérifier.' : '.') : warns ? 'Aucune erreur. ' + warns + ' point(s) à vérifier.' : 'Tous les contrôles sont passés.';
     $('#exp-summary').className = errs ? 'sum err' : warns ? 'sum warn' : 'sum ok';
     var ul = h('ul', { class: 'issues' });
     ['error', 'warn', 'info'].forEach(function (lvl) {
@@ -928,20 +943,14 @@
     });
     if (!ul.children.length) ul.append(h('li', { class: 'ok' }, 'Rien à signaler.'));
     box.append(ul);
-    $('#exp-title').value = iframeTitle();
-    $('#exp-size').textContent = kb(html.length);
-    $('#exp-hd').textContent = state.meta.heightDesktop; $('#exp-hm').textContent = state.meta.heightMobile;
-    $('#exp-file').textContent = name;
+    $('#exp-copy-msg').textContent = '';
     dlgExp.dataset.name = name; dlgExp._html = html;
     dlgExp.showModal();
   }
   $('#btn-export').addEventListener('click', openExport);
   $('#exp-download').addEventListener('click', function () { download(dlgExp.dataset.name, dlgExp._html, 'text/html'); });
   $('#exp-copy').addEventListener('click', function () {
-    copyText(dlgExp._html, function (ok) { $('#exp-copy-msg').textContent = ok ? 'Code copié : tu peux le coller dans Wix.' : 'Copie impossible : utilise « Télécharger le fichier ».'; });
-  });
-  $('#exp-copy-title').addEventListener('click', function () {
-    copyText($('#exp-title').value, function (ok) { $('#exp-copy-msg').textContent = ok ? 'Titre copié.' : 'Copie impossible : sélectionne le texte à la main.'; });
+    copyText(dlgExp._html, function (ok) { $('#exp-copy-msg').textContent = ok ? 'Code HTML copié dans le presse-papiers.' : 'Copie impossible : utilise « Télécharger le fichier HTML ».'; });
   });
   document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
 
@@ -960,21 +969,7 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
   }
 
-  /* ---------- Réglages ---------- */
-  var dlgSet = $('#dlg-settings');
-  $('#btn-settings').addEventListener('click', function () {
-    $('#set-title').value = state.meta.iframeTitle; $('#set-title').placeholder = iframeTitle();
-    $('#set-hd').value = state.meta.heightDesktop; $('#set-hm').value = state.meta.heightMobile;
-    dlgSet.showModal();
-  });
-  $('#set-ok').addEventListener('click', function () {
-    state.meta.iframeTitle = $('#set-title').value.trim();
-    state.meta.heightDesktop = Math.max(300, Math.min(2000, +$('#set-hd').value || 640));
-    state.meta.heightMobile = Math.max(300, Math.min(2000, +$('#set-hm').value || 640));
-    dlgSet.close(); fit(); save();
-  });
-
-  /* ---------- Fichier projet : nouveau, ouvrir, enregistrer, exemple ---------- */
+  /* ---------- Fichier projet : nouveau, ouvrir, enregistrer ---------- */
   function load(s, msg) {
     state = normalize(s); sel = { k: 'cover' }; elName.value = state.meta.name;
     refreshAll(); save();
@@ -982,9 +977,6 @@
   }
   $('#btn-new').addEventListener('click', function () {
     if (confirm('Commencer une nouvelle fiche ? Le brouillon actuel sera effacé de ce navigateur. Pense à l’enregistrer avant si besoin.')) load(newState(), 'Nouvelle fiche créée.');
-  });
-  $('#btn-example').addEventListener('click', function () {
-    if (confirm('Charger la fiche exemple « Éducateur·rice de jeunes enfants » ? Le brouillon actuel sera remplacé.')) load(clone(B.example), 'Fiche exemple chargée.');
   });
   $('#btn-open').addEventListener('click', function () { $('#file-open').click(); });
   $('#file-open').addEventListener('change', function (e) {
@@ -1013,5 +1005,5 @@
   } else {
     load(newState(), 'Nouvelle fiche. Tu peux aussi charger la fiche exemple.');
   }
-  window.__fs = { get state() { return state; }, check: check, buildHtml: buildHtml };
+  window.__fs = { get state() { return state; }, check: check, buildHtml: buildHtml, loadExample: function () { load(clone(B.example), 'Fiche exemple chargée.'); } };
 })();

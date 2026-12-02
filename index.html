@@ -18,8 +18,6 @@
     <button type="button" class="btn sec" id="btn-new">Nouvelle</button>
     <button type="button" class="btn sec" id="btn-open">Ouvrir…</button>
     <button type="button" class="btn sec" id="btn-save">Enregistrer</button>
-    <button type="button" class="btn sec" id="btn-example">Exemple</button>
-    <button type="button" class="btn sec" id="btn-settings">Réglages</button>
     <button type="button" class="btn" id="btn-export">Contrôler et exporter</button>
   </div>
   <input type="file" id="file-open" accept=".json,application/json" hidden>
@@ -47,7 +45,7 @@
     <div id="preview-pane" class="pane">
       <div id="frame-fit" class="fit"><iframe id="frame" title="Aperçu de la fiche"></iframe></div>
     </div>
-    <p id="frame-info" class="help"></p>
+    <p class="help frame-info"><span id="fi-mode">Mobile</span> : <span id="fi-w">375</span> × <label class="sr-only" for="fi-h">Hauteur de l’aperçu, en pixels</label><input id="fi-h" class="fi-h" type="number" min="200" max="2000" step="10" inputmode="numeric"> px <span id="fi-scale"></span></p>
   </section>
 </div>
 
@@ -61,33 +59,13 @@
   <h2 id="exp-h">Contrôles et export</h2>
   <p id="exp-summary" class="sum"></p>
   <div id="exp-checks"></div>
-  <h3>Publier sur le site</h3>
-  <ol class="steps">
-    <li>Télécharge le fichier <strong id="exp-file"></strong> (<span id="exp-size"></span>) ou copie son code.</li>
-    <li>Transmets-le à l’administrateur du site. Dans Wix, il l’ajoute avec l’élément « Intégrer un code » (code HTML) et le colle.</li>
-    <li>Il règle la hauteur de l’élément : <strong><span id="exp-hd"></span> px</strong> sur ordinateur, <strong><span id="exp-hm"></span> px</strong> sur mobile.</li>
-    <li>Il recopie ce titre d’accessibilité dans le champ « Titre » de l’élément :
-      <div class="row"><input id="exp-title" type="text" readonly aria-label="Titre d’accessibilité de l’iframe"><button type="button" class="btn sec small" id="exp-copy-title">Copier</button></div></li>
-  </ol>
+  <h3>Exporter</h3>
   <div class="row">
     <button type="button" class="btn" id="exp-download">Télécharger le fichier HTML</button>
-    <button type="button" class="btn sec" id="exp-copy">Copier le code</button>
+    <button type="button" class="btn sec" id="exp-copy">Copier le code HTML</button>
   </div>
   <p id="exp-copy-msg" class="help" role="status" aria-live="polite"></p>
   <div class="dlg-foot"><button type="button" class="btn sec" data-close>Fermer</button></div>
-</dialog>
-
-<dialog id="dlg-settings" aria-labelledby="set-h">
-  <h2 id="set-h">Réglages de la fiche</h2>
-  <div class="fld"><label for="set-title">Titre d’accessibilité de l’iframe</label>
-    <p class="help">Lu par les lecteurs d’écran. Laisse vide pour utiliser « Fiche métier : nom de la fiche ».</p>
-    <input id="set-title" type="text"></div>
-  <div class="row">
-    <div class="fld mini"><label for="set-hd">Hauteur sur ordinateur (px)</label><input id="set-hd" type="number" min="300" max="2000" step="10"></div>
-    <div class="fld mini"><label for="set-hm">Hauteur sur mobile (px)</label><input id="set-hm" type="number" min="300" max="2000" step="10"></div>
-  </div>
-  <p class="help">Ces hauteurs servent à l’aperçu et sont rappelées à l’administrateur du site, qui les règle dans Wix.</p>
-  <div class="dlg-foot"><button type="button" class="btn sec" data-close>Annuler</button><button type="button" class="btn" id="set-ok">Valider</button></div>
 </dialog>
 
 <script src="runtime/bundle.js"></script>

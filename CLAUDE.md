@@ -105,9 +105,9 @@ Identifiants internes conservés pour la compatibilité des fichiers projet : `j
 
 - Ajouter, supprimer, dupliquer et réordonner des écrans.
 - Formulaire par écran avec compteur de mots et alertes.
-- Aperçu en direct avec bascule mobile / ordinateur, aux hauteurs cibles.
+- Aperçu en direct avec bascule mobile / ordinateur. La hauteur de l'aperçu se règle directement sur la ligne sous l'aperçu (« Mobile : 375 × 640 px », le nombre est modifiable ; une valeur pour chaque vue, enregistrée avec le projet).
 - Sauvegarde automatique dans le navigateur, plus enregistrement et ouverture d'un fichier projet `.json`.
-- Export d'un fichier HTML unique, avec le titre d'accessibilité de l'iframe à recopier dans Wix.
+- Contrôles puis deux options d'export, sans consignes de publication : télécharger le fichier HTML, ou copier le code HTML complet (à coller dans l'élément Wix « Intégrer un code »). Pas de boutons « Exemple » ni « Réglages » dans l'éditeur.
 - Contrôles avant export : texte alternatif présent pour chaque image, résumé ou transcription pour chaque vidéo, écrans trop chargés signalés, champs vides signalés. Chaque alerte de la liste des écrans a une infobulle (au survol ou au focus) qui en donne le détail.
 
 ## Accessibilité (RGAA / WCAG 2.2 AA visé)
