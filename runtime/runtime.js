@@ -315,8 +315,7 @@
           (c.subtitle ? '<span class="chap-s">' + esc(c.subtitle) + '</span>' : '') +
           '<span class="chap-m">' + time + n + ' écran' + (n > 1 ? 's' : '') + '</span></span></button></li>';
       }).join('') + '</ol>' +
-        '<div class="pdf-box"><button type="button" class="btn" id="pdf-btn">Télécharger la fiche métier</button>' +
-        '<p class="hint">Un document PDF avec les textes de la fiche et tes réponses (cases cochées, quiz, tests…), sans images ni vidéos. Dans la fenêtre qui s’ouvre, choisis « Enregistrer au format PDF ».</p></div>';
+        '<p class="pdf-row"><button type="button" class="btn sm" id="pdf-btn">Télécharger la fiche métier</button></p>';
     },
     plus: function (s) {
       return head(s) + (s.intro ? rich(s.intro) : '') + '<div class="more">' + items(s).map(function (c) {
