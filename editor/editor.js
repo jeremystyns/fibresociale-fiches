@@ -1204,8 +1204,6 @@
       }
       var o = []; overs(T[s.type].fields, s, n, o);
       o.forEach(function (m) { P('warn', i, m); });
-      var w = screenWords(s);
-      if (w > 120) P('warn', i, n + ' : écran très chargé (' + w + ' mots). Pense à le couper en deux écrans.');
     }
     var C = state.chapters;
     checkScreen(state.cover, { k: 'cover' }, 'Couverture');
