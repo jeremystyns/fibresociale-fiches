@@ -16,7 +16,8 @@ table.doc>tfoot{display:table-footer-group}
 table.doc td{padding:0;vertical-align:top}
 img{max-width:100%}
 b,strong{font-weight:700}
-mark{background:var(--crayon) no-repeat 0 100%/100% .34em;color:inherit;padding:0 .04em .1em;margin:0 -.02em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* surlignage : souligné doré vectoriel (plus léger qu'une image de crayon dans le PDF) */
+mark{background:none;color:inherit;text-decoration:underline;text-decoration-color:#ffb52d;text-decoration-thickness:.55mm;text-underline-offset:.9mm}
 a{color:var(--blue)}
 
 /* En-tête : logo Fibre Sociale à gauche, titre de la fiche à sa droite */
@@ -43,11 +44,10 @@ a{color:var(--blue)}
 
 /* Chapitres et écrans */
 .chp{margin-bottom:4mm}
-.chh{margin:6mm 0 3mm;padding:3mm 5mm;background:var(--blue);color:#fff;border-radius:5mm;break-after:avoid}
-.chh .cn{font-size:7.5pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-.chh h2{margin:0;font-weight:900;font-size:16pt;line-height:1.1;letter-spacing:-.035em;color:#fff}
+.chh{margin:6mm 0 3mm;padding:0 0 1.5mm;border-bottom:.7mm solid var(--blue);break-after:avoid}
+.chh .cn{font-size:7.5pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.chh h2{margin:0;font-weight:900;font-size:16pt;line-height:1.1;letter-spacing:-.035em;color:var(--blue)}
 .chh p{margin:1mm 0 0;font-size:9pt}
-.chh mark{background:none;border-bottom:.7mm solid var(--jaune);padding:0;margin:0}
 .sc{margin:0 0 5mm;padding:0 0 1mm;orphans:3;widows:3;break-inside:avoid}
 .sc h3{margin:0 0 2mm;padding-bottom:1mm;font-weight:900;font-size:12pt;line-height:1.2;letter-spacing:-.03em;color:var(--blue);border-bottom:.3mm solid var(--line);break-after:avoid}
 .sc p{margin:0 0 2mm}
@@ -64,6 +64,12 @@ a{color:var(--blue)}
 .it b,.cd b{display:block;color:var(--blue)}
 .it p:last-child,.cd p:last-child{margin-bottom:0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 3mm}
+.pf{display:grid;grid-template-columns:36% 1fr;gap:2.5mm;margin:0 0 2.5mm;break-inside:avoid}
+.rc{display:flex;align-items:center;padding:2.5mm 4mm;background:var(--blue);color:#fff;border-radius:3.5mm}
+.rc b{color:#fff}
+.vc{padding:2.5mm 4mm;background:var(--panel);border:.3mm solid var(--line);border-radius:3.5mm}
+.vc p:last-child{margin-bottom:0}
+.sc h4{margin:3mm 0 1mm;font-weight:700;font-size:10pt;color:var(--blue);break-after:avoid}
 .tl{list-style:none;padding:0!important;border-left:.7mm solid var(--line);margin-left:1mm!important}
 .tl li{padding-left:4mm;margin-bottom:2mm}
 .tm{color:var(--blue);margin-right:1mm}
@@ -77,24 +83,19 @@ blockquote:before{content:"“";color:var(--blue);font-weight:900;margin-right:1
 .dlg b{color:var(--blue)}
 
 /* Choix du jeune */
-.opts{list-style:none;padding:0!important}
-.opts li{margin:0 0 1.5mm;padding:1.5mm 3.5mm;border:.3mm solid var(--line);border-radius:3mm}
-.opts li.me{border-color:var(--blue);background:#efedff}
-.opts li.ok{border-color:var(--ok);background:#e4f5ea}
-.opts li.ko{border-color:var(--ko);background:#fdecea}
-.opts .mk{color:var(--blue);margin-right:1mm}
-.opts em{color:var(--muted);font-size:8pt}
+.mine,.good{margin:0 0 1.5mm;font-weight:700}
+.mine.ok{color:var(--ok)}.mine.ko{color:var(--ko)}
+.good{color:var(--ok)}
 .res{margin:0 0 3mm;padding:3mm 5mm;background:var(--panel);border:.3mm solid var(--blue);border-radius:4mm;break-inside:avoid}
 .res>b{display:block;color:var(--blue);font-size:10.5pt}
 .res p{margin:1mm 0}
 .prof{margin-top:1.5mm}
 .prof>b{color:var(--blue)}
-.qa{padding-left:5mm}
-.qa .ans{color:var(--muted);font-size:8.8pt}
 .chk{list-style:none;padding:0!important}
 .chk li{display:flex;align-items:flex-start;gap:2.5mm;margin-bottom:1.5mm}
-.box{flex:none;display:inline-flex;align-items:center;justify-content:center;width:4mm;height:4mm;margin-top:.5mm;border:.35mm solid var(--blue);border-radius:1mm;font-size:8pt;font-weight:700;color:#fff;line-height:1}
+.box{position:relative;flex:none;width:4mm;height:4mm;margin-top:.5mm;border:.35mm solid var(--blue);border-radius:1mm}
 .chk li.on .box{background:var(--blue)}
+.chk li.on .box:after{content:"";position:absolute;left:1.15mm;top:.35mm;width:1.2mm;height:2.2mm;border:solid #fff;border-width:0 .4mm .4mm 0;transform:rotate(45deg)}
 .lines i{display:block;height:7.5mm;border-bottom:.3mm dotted var(--muted)}
 
 @media print{

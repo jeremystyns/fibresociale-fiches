@@ -569,94 +569,80 @@
   var MENTION = 'Fibre Sociale est un projet régional d’orientation vers les métiers du travail social cofinancé par l’Union européenne au titre du Fonds social européen plus (FSE+), dans le cadre du Programme Hauts-de-France FEDER-FSE+-FTJ 2021-2027.';
 
   function pdfScreen(s) {
+    // Ni vidéos ni images : ces écrans ne sont pas repris dans le document
+    if (s.type === 'video' || s.type === 'points') return '';
     var m = M(s), out = '', L = ['a', 'b', 'c', 'd'], it = items(s), n;
-    var h3 = '<h3>' + (plain(s.title).trim() ? title(s.title) : esc(LABELS[s.type] || '')) + '</h3>';
-    if (s.intro && s.type !== 'swipe' && s.type !== 'coche' && s.type !== 'points') out += rich(s.intro);
     switch (s.type) {
       case 'textimage':
-        out += rich(s.text) + (s.retenir ? '<div class="callout"><b>À retenir</b>' + rich(s.retenir) + '</div>' : '');
+        out += (s.intro ? rich(s.intro) : '') + rich(s.text) + (s.retenir ? '<div class="callout"><b>À retenir</b>' + rich(s.retenir) + '</div>' : '');
         break;
-      case 'video':
-        var e = parseEmbed(s.url);
-        out += '<p class="note">' + (e ? 'Vidéo (non incluse dans ce document) : <span class="url">' + esc(e.link) + '</span>' : 'Vidéo à venir.') + '</p>' +
-          (s.transcript ? '<div class="it"><b>Résumé de la vidéo</b>' + rich(s.transcript) + '</div>' : '');
+      case 'cartes':   // une ligne par carte : le recto à gauche, le verso à droite
+        out += it.map(function (c) { return '<div class="pf"><div class="rc"><b>' + esc(c.front) + '</b></div><div class="vc">' + san(c.back) + '</div></div>'; }).join('');
         break;
-      case 'cartes':
-        out += '<div class="grid2">' + it.map(function (c) { return '<div class="cd"><b>' + esc(c.front) + '</b>' + '<p>' + san(c.back) + '</p></div>'; }).join('') + '</div>';
-        break;
-      case 'onglets':
-        out += it.map(function (t) { return '<div class="it"><b>' + esc(t.name) + '</b>' + rich(t.text) + '</div>'; }).join('');
+      case 'onglets':  // chaque onglet devient un sous-titre suivi de son paragraphe
+        out += it.map(function (t) { return '<h4>' + esc(t.name) + '</h4>' + rich(t.text); }).join('');
         break;
       case 'journee':
         out += '<ol class="tl">' + it.map(function (t) { return '<li><b class="tm">' + esc(t.time) + '</b> ' + san(t.text) + '</li>'; }).join('') + '</ol>';
-        break;
-      case 'points':
-        out += '<ol class="bul">' + (s.points || []).map(function (p) { return '<li>' + san(p.text) + '</li>'; }).join('') + '</ol>';
         break;
       case 'citation':
         out += '<blockquote>' + san(s.quote) + '</blockquote>' + ((s.author || s.role) ? '<p class="who">' + (s.author ? '<b>' + esc(s.author) + '</b>' : '') + (s.role ? ' · ' + esc(s.role) : '') + '</p>' : '');
         break;
       case 'puces':
-        out += '<' + (s.style === 'ol' ? 'ol' : 'ul') + ' class="bul">' + it.map(function (x) { return '<li>' + san(x.text) + '</li>'; }).join('') + '</' + (s.style === 'ol' ? 'ol' : 'ul') + '>';
+        out += (s.intro ? rich(s.intro) : '') + '<' + (s.style === 'ol' ? 'ol' : 'ul') + ' class="bul">' + it.map(function (x) { return '<li>' + san(x.text) + '</li>'; }).join('') + '</' + (s.style === 'ol' ? 'ol' : 'ul') + '>';
         break;
-      case 'carrousel':
-        var caps = it.map(function (x, k) { return x.caption ? '<li>' + san(x.caption) + '</li>' : ''; }).join('');
-        out += '<p class="note">Suite d’images (non incluses dans ce document).</p>' + (caps ? '<ol class="bul">' + caps + '</ol>' : '');
+      case 'carrousel': // seules les légendes ont un sens sans les images
+        var caps = it.map(function (x) { return x.caption ? '<li>' + san(x.caption) + '</li>' : ''; }).join('');
+        if (!caps) return '';
+        out += (s.intro ? rich(s.intro) : '') + '<ol class="bul">' + caps + '</ol>';
         break;
       case 'dialogue':
-        out += '<div class="dlg">' + it.map(function (l) { var b = l.who === 'B'; return '<p class="' + (b ? 'r' : 'l') + '"><b>' + esc(b ? (s.nameB || 'Personne 2') : (s.nameA || 'Personne 1')) + ' :</b> ' + san(l.text) + '</p>'; }).join('') + '</div>';
+        out += (s.intro ? rich(s.intro) : '') + '<div class="dlg">' + it.map(function (l) { var b = l.who === 'B'; return '<p class="' + (b ? 'r' : 'l') + '"><b>' + esc(b ? (s.nameB || 'Personne 2') : (s.nameA || 'Personne 1')) + ' :</b> ' + san(l.text) + '</p>'; }).join('') + '</div>';
         break;
       case 'moins':
-        out += it.map(function (x) { return '<div class="it"><b>' + esc(x.title) + '</b>' + rich(x.text) + '</div>'; }).join('');
+        out += (s.intro ? rich(s.intro) : '') + it.map(function (x) { return '<div class="it"><b>' + esc(x.title) + '</b>' + rich(x.text) + '</div>'; }).join('');
         break;
-      case 'quiz':
+      case 'quiz':     // la bonne réponse et son explication, que le jeune ait répondu ou non
         var ci = +s.correct || 0, ans = s.answers || [];
-        out += '<p class="q">' + san(s.question) + '</p><ul class="opts">' + ans.map(function (a, i) {
-          var mine = m.sel === i, cls = mine ? (m.checked ? (i === ci ? ' ok' : ' ko') : ' me') : (m.checked && i === ci ? ' ok' : '');
-          return '<li class="' + cls.trim() + '"><span class="mk">' + (mine ? '●' : '○') + '</span> ' + esc(a) + (mine ? ' <em>(ta réponse)</em>' : '') + (m.checked && i === ci ? ' <em>(bonne réponse)</em>' : '') + '</li>';
-        }).join('') + '</ul>' +
-          (m.checked ? '<div class="callout"><b>' + (m.sel === ci ? 'Bien vu !' : 'Pas tout à fait.') + '</b>' + rich(s.explanation) + '</div>' : '<p class="note">' + (m.sel != null ? 'Réponse non vérifiée.' : 'Pas encore répondu.') + '</p>');
+        out += '<p class="q">' + san(s.question) + '</p>';
+        if (m.sel != null && ans[m.sel] != null) out += '<p class="mine ' + (m.sel === ci ? 'ok' : 'ko') + '">Ta réponse : ' + esc(ans[m.sel]) + (m.sel === ci ? ' (juste)' : '') + '</p>';
+        out += '<p class="good">Bonne réponse : ' + esc(ans[ci] || '') + '</p>' + (String(s.explanation || '').trim() ? '<div class="callout">' + rich(s.explanation) + '</div>' : '');
         break;
-      case 'qcm':
-        var qs = s.questions || [], pr = s.profiles || [], got = (m.ans || []).filter(function (x) { return x != null; }).length;
-        if (qs.length && (m.step || 0) >= qs.length) {
-          var win = qcmWinners(pr, m.ans);
-          out += '<div class="res"><b>' + (win.length > 1 ? 'Tu te reconnais dans plusieurs profils' : 'Ton résultat') + '</b>' + win.map(function (k) {
-            return '<div class="prof"><b>' + esc(pr[k].name || 'Profil ' + String.fromCharCode(65 + k)) + '</b>' + rich(pr[k].feedback) + '</div>';
-          }).join('') + '</div>';
-        } else out += '<p class="note">' + (got ? 'Questionnaire non terminé (' + got + ' réponse' + (got > 1 ? 's' : '') + ' sur ' + qs.length + ').' : 'Questionnaire non réalisé.') + '</p>';
-        if (got) out += '<ol class="qa">' + qs.map(function (q, i) {
-          var a = (m.ans || [])[i];
-          return '<li>' + san(q.question) + '<div class="ans">' + (a != null ? 'Ta réponse : ' + esc(q[L[a]]) : '<i>Pas de réponse</i>') + '</div></li>';
-        }).join('') + '</ol>';
+      case 'qcm':      // uniquement le résultat, et seulement si le test a été fait
+        var qs = s.questions || [], pr = s.profiles || [];
+        if (!(qs.length && (m.step || 0) >= qs.length)) return '';
+        var win = qcmWinners(pr, m.ans);
+        out += (s.intro ? rich(s.intro) : '') + '<div class="res"><b>' + (win.length > 1 ? 'Tu te reconnais dans plusieurs profils' : 'Ton résultat') + '</b>' + win.map(function (k) {
+          return '<div class="prof"><b>' + esc(pr[k].name || 'Profil ' + String.fromCharCode(65 + k)) + '</b>' + rich(pr[k].feedback) + '</div>';
+        }).join('') + '</div>';
         break;
       case 'coche':
         n = (m.on || []).length;
-        out += (s.intro ? rich(s.intro) : '') + '<ul class="chk">' + it.map(function (x, i) { var on = (m.on || []).indexOf(i) > -1; return '<li class="' + (on ? 'on' : '') + '"><span class="box">' + (on ? '✓' : '') + '</span>' + esc(x.text) + '</li>'; }).join('') + '</ul>' +
-          '<p class="note">' + (n ? n + ' proposition' + (n > 1 ? 's' : '') + ' cochée' + (n > 1 ? 's' : '') + ' sur ' + it.length + '.' : 'Aucune case cochée.') + '</p>';
+        out += (s.intro ? rich(s.intro) : '') + '<ul class="chk">' + it.map(function (x, i) { var on = (m.on || []).indexOf(i) > -1; return '<li class="' + (on ? 'on' : '') + '"><span class="box"></span>' + esc(x.text) + '</li>'; }).join('') + '</ul>' +
+          (n ? '<p class="note">' + n + ' proposition' + (n > 1 ? 's' : '') + ' cochée' + (n > 1 ? 's' : '') + ' sur ' + it.length + '.</p>' : '');
         break;
       case 'swipe':
         var tri = m.ans || [], nn = it.length, kept = it.filter(function (c, i) { return tri[i] === true; }), drop = it.filter(function (c, i) { return tri[i] === false; });
         out += (s.intro ? rich(s.intro) : '');
-        if (tri.length >= nn && nn) {
+        if (nn && tri.length >= nn) {   // tri fait : le tri enregistré et le message final
           out += '<div class="res"><b>' + (kept.length ? 'Tu as gardé ' + kept.length + ' carte' + (kept.length > 1 ? 's' : '') + ' sur ' + nn : 'Tu n’as gardé aucune carte') + '</b>' +
             '<p><b>' + (kept.length ? 'Ce métier pourrait te correspondre' : 'Et si tu explorais d’autres pistes ?') + '</b></p>' + rich(kept.length ? s.resultYes : s.resultNo) + '</div>';
-        } else out += '<p class="note">' + (tri.length ? 'Tri non terminé (' + tri.length + ' carte' + (tri.length > 1 ? 's' : '') + ' sur ' + nn + ').' : 'Tri non réalisé.') + '</p>';
-        if (kept.length) out += '<p class="sub">' + esc(s.yes || 'Je garde') + '</p><ul class="chk kept">' + kept.map(function (c) { return '<li class="on"><span class="box">✓</span>' + esc(c.text) + '</li>'; }).join('') + '</ul>';
-        if (drop.length) out += '<p class="sub">' + esc(s.no || 'Je ne garde pas') + '</p><ul class="chk">' + drop.map(function (c) { return '<li><span class="box"></span>' + esc(c.text) + '</li>'; }).join('') + '</ul>';
+          if (kept.length) out += '<p class="sub">' + esc(s.yes || 'Je garde') + '</p><ul class="chk">' + kept.map(function (c) { return '<li class="on"><span class="box"></span>' + esc(c.text) + '</li>'; }).join('') + '</ul>';
+          if (drop.length) out += '<p class="sub">' + esc(s.no || 'Je ne garde pas') + '</p><ul class="chk">' + drop.map(function (c) { return '<li><span class="box"></span>' + esc(c.text) + '</li>'; }).join('') + '</ul>';
+        } else out += '<ul class="bul">' + it.map(function (c) { return '<li>' + esc(c.text) + '</li>'; }).join('') + '</ul>';   // pas fait : simplement les cartes proposées
         break;
       case 'etoi':
         out += '<p class="q">' + san(s.question) + '</p>' + (String(s.pistes || '').trim() ? '<ul class="bul">' + String(s.pistes).split(/\r?\n/).filter(function (x) { return x.trim(); }).map(function (x) { return '<li>' + san(x) + '</li>'; }).join('') + '</ul>' : '') +
           '<p class="sub">Mes notes</p><div class="lines"><i></i><i></i><i></i><i></i></div>';
         break;
       case 'plus':
-        out += '<div class="grid2">' + it.map(function (c) {
+        out += (s.intro ? rich(s.intro) : '') + '<div class="grid2">' + it.map(function (c) {
           var u = String(c.url || '').trim();
           return '<div class="cd"><b>' + esc(c.title) + '</b>' + rich(c.text) + (u ? '<p class="url">' + (c.label ? esc(c.label) + ' : ' : '') + esc(u.replace(/^mailto:|^tel:/i, '')) + '</p>' : '') + '</div>';
         }).join('') + '</div>';
         break;
     }
-    return '<section class="sc">' + h3 + out + '</section>';
+    return '<section class="sc"><h3>' + (plain(s.title).trim() ? title(s.title) : esc(LABELS[s.type] || '')) + '</h3>' + out + '</section>';
   }
 
   function pdfDoc() {
@@ -669,8 +655,8 @@
       (cs.tagline ? '<p class="lead">' + san(cs.tagline) + '</p>' : '') + (tags.length ? '<ul class="chips">' + tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
       '<p class="gen">Document créé le ' + esc(date) + ' sur ton appareil, avec tes réponses. Rien n’est envoyé : tu peux le conserver ou le partager avec tes proches.</p></div>';
     chapters.forEach(function (c) {
-      var sc = c.screens || []; if (!sc.length) return; k++;
-      body += '<section class="chp"><div class="chh"><span class="cn">Chapitre ' + k + (+c.readingTime > 0 ? ' · ' + (+c.readingTime) + ' min' : '') + '</span><h2>' + title(c.title) + '</h2>' + (c.subtitle ? '<p>' + esc(c.subtitle) + '</p>' : '') + '</div>' + sc.map(pdfScreen).join('') + '</section>';
+      var parts = (c.screens || []).map(pdfScreen).filter(Boolean); if (!parts.length) return; k++;
+      body += '<section class="chp"><div class="chh"><span class="cn">Chapitre ' + k + '</span><h2>' + title(c.title) + '</h2>' + (c.subtitle ? '<p>' + esc(c.subtitle) + '</p>' : '') + '</div>' + parts.join('') + '</section>';
     });
     var header = '<div class="hd">' + logo('fs', 'Fibre Sociale', 'hl') + '<div class="ht">' + esc(ficheName) + '</div></div>';
     var footer = '<div class="ft"><div class="logos">' + logo('fs', 'Fibre Sociale', 'l-fs') + logo('ue', 'Cofinancé par l’Union européenne', 'l-ue') + logo('region', 'Région Hauts-de-France', 'l-region') +

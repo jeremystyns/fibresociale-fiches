@@ -27,7 +27,7 @@ L'outil sera publié avec GitHub Pages. Les rédacteurs l'ouvrent par une simple
 - Un premier prototype en page longue (fichier `reference/fiche-eje-demo.html`) s'intègre correctement, mais crée un **double défilement** (la fiche dans la page). D'où le choix du format en écrans.
 - `element.scrollIntoView()` dans l'iframe **fait défiler la page Wix parente**. Il ne faut jamais l'utiliser : faire défiler le conteneur interne avec `scrollTo`.
 - Les cartes mémo en `<button>` doivent être en `display:block; width:100%`, sinon elles s'écrasent sur mobile.
-- Taille du code collé : 22 Ko passent sans problème, 150 Ko aussi (carte). **Limite maximale inconnue, à tester** avant d'intégrer des images en base64. Depuis l'intégration de Poppins et des logos du PDF, une fiche sans image pèse environ 160 Ko (voir « Télécharger la fiche métier »).
+- Taille du code collé : 22 Ko passent sans problème, 150 Ko aussi (carte). **Limite maximale inconnue, à tester** avant d'intégrer des images en base64. Depuis l'intégration de Poppins et des logos du PDF, une fiche sans image pèse environ 155 Ko (voir « Télécharger la fiche métier »).
 
 ## Charte graphique
 
@@ -68,10 +68,18 @@ Source : design system « Fibre Sociale — P10 Orientation » (artifact claude.
 ## Télécharger la fiche métier (PDF)
 
 - Bouton **« Télécharger la fiche métier »** en bas de l'écran des chapitres de la fiche exportée.
-- Au clic, la fiche construit un document A4 mis en page dans la charte (Poppins, bleu, blocs lavande, trait de crayon doré), **sans images ni vidéos** : couverture, puis chaque chapitre et chaque écran en texte structuré (cartes recto/verso, onglets, frise, accordéon, dialogue, citation, listes, « pour aller plus loin » avec adresses en clair, lien de la vidéo et son résumé). Il s'ouvre dans un nouvel onglet (repli : cadre caché si la fenêtre est bloquée) et lance l'impression ; le jeune choisit « Enregistrer au format PDF ». Pas de bibliothèque PDF (une bibliothèque ferait plus de 300 Ko) : le texte du PDF reste sélectionnable. La barre de la page propose aussi « Enregistrer en PDF » et « Fermer ».
-- **En-tête de chaque page** : logo Fibre Sociale à gauche, titre de la fiche à sa droite. **Pied de page de chaque page** : logos obligatoires (Fibre Sociale, Union européenne « Cofinancé par l'Union européenne », Région Hauts-de-France, APRADIS, CRFPE, IRTS, OFRE) et texte réglementaire FSE+ mot pour mot (l'emblème UE est le plus grand des logos de partenaires). Logos pris sur fibresociale.fr (versions bleues du site), recadrés et compressés en WebP dans `runtime/logos/`, intégrés par `build.mjs`.
-- **Choix du jeune pris en compte** : cases cochées, réponse au quiz (et sa vérification), réponses et profil du questionnaire, cartes gardées / écartées et message final du tri, avec les mentions « non réalisé » quand il n'y a rien. Ces choix sont mémorisés dans le navigateur du lecteur (localStorage, rien n'est envoyé) et retrouvés à la visite suivante ; la mise en page est dans `runtime/print.css`.
-- Poids : une fiche vide pèse environ 160 Ko (fiche exemple : environ 170 Ko), polices et logos compris. 150 Ko sont validés dans Wix, **au-delà à tester**.
+- Au clic, la fiche construit un document A4 mis en page dans la charte (Poppins, bleu, blocs lavande, surlignage doré), **sans images ni vidéos**, qui s'ouvre dans un nouvel onglet (repli : cadre caché si la fenêtre est bloquée) et lance l'impression ; le jeune choisit « Enregistrer au format PDF ». Pas de bibliothèque PDF (plus de 300 Ko) : le texte du PDF reste sélectionnable. Mise en page dans `runtime/print.css`.
+- **En-tête de chaque page** : logo Fibre Sociale à gauche, titre de la fiche à sa droite. **Pied de page de chaque page** : logos obligatoires (Fibre Sociale, Union européenne « Cofinancé par l'Union européenne », Région Hauts-de-France, APRADIS, CRFPE, IRTS, OFRE) et texte réglementaire FSE+ mot pour mot (l'emblème UE est le plus grand des logos de partenaires). Logos pris sur fibresociale.fr (versions bleues du site), recadrés, ramenés à une palette de couleurs réduite et compressés en WebP sans perte dans `runtime/logos/` (intégrés par `build.mjs`).
+- **Contenu repris** : couverture (rubrique, titre, accroche, étiquettes), puis chaque chapitre (sans temps de lecture) et ses écrans en texte structuré. **Non repris** : écrans vidéo, image à points, carrousel sans légende.
+  - **Cartes mémo** : une ligne par carte, recto à gauche et verso à droite.
+  - **Onglets** : un sous-titre (nom de l'onglet) suivi de son paragraphe.
+  - **Quiz** : toujours la bonne réponse et son explication ; en plus « Ta réponse » si le jeune a répondu.
+  - **Tri de cartes** : si le tri est fait, le résultat (cartes gardées et écartées) et le message final ; sinon, simplement la liste des cartes proposées.
+  - **Test de profil** : uniquement le résultat, et seulement s'il a été fait (sinon l'écran n'apparaît pas).
+  - **Liste à cocher** : cases cochées ou non. Autres écrans : leur texte (citation, frise, accordéon, dialogue, listes, « pour aller plus loin » avec adresses en clair, pistes de réflexion avec lignes « Mes notes »).
+- **Choix du jeune** (quiz, cases, tri, questionnaire) : mémorisés dans le navigateur du lecteur (localStorage, rien n'est envoyé) et retrouvés à la visite suivante.
+- **Légèreté** : PDF d'environ 150 à 180 Ko (au lieu de 450 Ko) : seules les 3 graisses de Poppins sont embarquées, aucune police de secours (cases et marques dessinés en CSS, pas de symboles), surlignage en soulignement vectoriel, logos nettoyés (aplats). Pas de gros aplats de couleur (économie d'encre).
+- Poids de l'export : une fiche vide pèse environ 155 Ko, fiche exemple environ 165 Ko, polices et logos compris. 150 Ko sont validés dans Wix, **au-delà à tester**.
 
 ## Chapitres (éditeur)
 
