@@ -62,21 +62,30 @@ L'outil sera publié avec GitHub Pages. Les rédacteurs l'ouvrent par une simple
 
 ## Écrans types (version 1)
 
+Aucun type d'écran n'est obligatoire dans une fiche. Les limites de mots sont des alertes, pas des blocages.
+
 | Écran | Champs | Limites indicatives |
 |---|---|---|
 | Couverture | intitulé du métier, accroche, 3 étiquettes (niveau, durée, public), image | accroche ≤ 25 mots |
 | Texte + image | titre, texte, image, encadré « À retenir » facultatif | texte ≤ 60 mots |
-| Vidéo | titre, lien YouTube (nocookie), Vimeo ou PeerTube, transcription ou résumé obligatoire | |
+| Liste à puces | titre, introduction, 1 à 10 éléments (puces ou numérotée), image facultative | ≤ 25 mots par élément |
+| Citation | titre facultatif, extrait de témoignage, prénom, fonction, portrait facultatif | citation ≤ 60 mots |
+| Vidéo (tout type) | titre, lien YouTube (nocookie), Vimeo ou PeerTube, transcription ou résumé obligatoire | |
+| Carrousel d'images | 2 à 10 images (texte alternatif, légende facultative), par ex. une courte BD | légende ≤ 30 mots |
 | Cartes mémo | titre, 2 à 4 cartes (recto, verso) | verso ≤ 30 mots |
-| Onglets / lieux | titre, 2 à 4 onglets (nom, texte) | ≤ 40 mots par onglet |
-| Journée type | titre, 3 à 6 étapes (heure, texte) | ≤ 15 mots par étape |
+| Onglets | titre, 2 à 4 onglets (nom, texte) ; flèches discrètes si les onglets dépassent | ≤ 40 mots par onglet |
+| Frise chronologique | titre, 2 à 8 étapes (repère, texte) : journée, parcours, histoire… | ≤ 15 mots par étape |
 | Image à points | image, 2 à 5 points (position, texte) | ≤ 30 mots par point |
+| Dialogue | deux personnages, 2 à 14 répliques en bulles | ≤ 30 mots par réplique |
+| Accordéon | titre, introduction, 1 à 8 sections qui s'ouvrent (ex. « Ce qu'on dit moins ») | ≤ 40 mots par section |
 | Vrai ou faux / quiz | affirmation ou question, 2 à 4 réponses, bonne réponse, explication | explication ≤ 40 mots |
-| « Ce qu'on dit moins » | réalités difficiles du métier (accordéon) | obligatoire dans chaque fiche, pour ne pas idéaliser le métier |
-| « Et toi ? » | question de réflexion, sans réponse attendue | |
+| Questionnaire (profils) | 2 à 12 questions, 2 à 4 profils (A à D) ; réponses mélangées ; retour du profil majoritaire (ex æquo : plusieurs retours) | retour ≤ 60 mots |
+| Liste à cocher | consigne, 2 à 12 propositions, message de résultat facultatif | ≤ 15 mots par proposition |
+| Cartes à trier (swipe) | 3 à 12 cartes à glisser à droite (« ça me parle ») ou à gauche ; au moins la moitié retenue = message positif, sinon message indicatif (« une qualité peut s'acquérir… ») ; boutons et flèches clavier en alternative au geste | ≤ 20 mots par carte |
+| Pistes de réflexion | question de réflexion, pistes, sans réponse attendue | |
 | Pour aller plus loin | formation, lien Parcoursup, contacts, ateliers et immersions Fibre Sociale | |
 
-Les limites de mots sont des alertes, pas des blocages.
+Identifiants internes conservés pour la compatibilité des fichiers projet : `journee` (frise chronologique), `moins` (accordéon), `etoi` (pistes de réflexion).
 
 ## Fonctions de l'éditeur (version 1)
 
@@ -85,7 +94,7 @@ Les limites de mots sont des alertes, pas des blocages.
 - Aperçu en direct avec bascule mobile / ordinateur, aux hauteurs cibles.
 - Sauvegarde automatique dans le navigateur, plus enregistrement et ouverture d'un fichier projet `.json`.
 - Export d'un fichier HTML unique, avec le titre d'accessibilité de l'iframe à recopier dans Wix.
-- Contrôles avant export : texte alternatif présent pour chaque image, résumé ou transcription pour chaque vidéo, écran « Ce qu'on dit moins » présent, écrans trop chargés signalés.
+- Contrôles avant export : texte alternatif présent pour chaque image, résumé ou transcription pour chaque vidéo, écrans trop chargés signalés, champs vides signalés. Chaque alerte de la liste des écrans a une infobulle (au survol ou au focus) qui en donne le détail.
 
 ## Accessibilité (RGAA / WCAG 2.2 AA visé)
 

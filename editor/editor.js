@@ -61,12 +61,12 @@
         imageField]
     },
     video: {
-      label: 'Vidéo', desc: 'Un témoignage ou une interview, avec obligatoirement une transcription ou un résumé.',
+      label: 'Vidéo', desc: 'Une vidéo de tout type (témoignage, reportage, animation, explication…), avec obligatoirement une transcription ou un résumé.',
       blank: function () { return { title: '', url: '', transcript: '' }; },
       fields: [
         { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
         { k: 'url', label: 'Lien de la vidéo', type: 'text', kind: 'video', help: 'Lien YouTube, Vimeo ou PeerTube (https://…). Laisse vide si la vidéo n’est pas encore prête : un emplacement « Vidéo à venir » s’affichera.' },
-        { k: 'transcript', label: 'Transcription ou résumé (obligatoire)', type: 'textarea', rows: 6, help: 'Indispensable pour les personnes sourdes ou malentendantes. Rappel : chaque témoignage filmé nécessite une autorisation signée de droit à l’image et à la voix (elle n’est pas stockée ici).' }]
+        { k: 'transcript', label: 'Transcription ou résumé (obligatoire)', type: 'textarea', rows: 6, help: 'Indispensable pour les personnes sourdes ou malentendantes. Rappel : si des personnes apparaissent ou parlent dans la vidéo, il faut leur autorisation signée de droit à l’image et à la voix (elle n’est pas stockée ici).' }]
     },
     cartes: {
       label: 'Cartes mémo', desc: '2 à 4 cartes à retourner : une idée au recto, l’explication au verso.',
@@ -79,7 +79,7 @@
         }]
     },
     onglets: {
-      label: 'Onglets / lieux', desc: '2 à 4 onglets, par exemple les lieux où l’on exerce le métier.',
+      label: 'Onglets', desc: '2 à 4 onglets : une idée, une modalité ou un point de vue par onglet.',
       blank: function () { return { title: '', items: [{ name: '', text: '' }, { name: '', text: '' }] }; },
       fields: [
         { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
@@ -89,13 +89,13 @@
         }]
     },
     journee: {
-      label: 'Journée type', desc: '3 à 6 moments de la journée, avec l’heure.',
+      label: 'Frise chronologique', desc: 'Une suite d’étapes dans l’ordre : une journée, un parcours de formation, l’histoire d’un métier…',
       blank: function () { return { title: '', items: [{ time: '', text: '' }, { time: '', text: '' }, { time: '', text: '' }] }; },
       fields: [
         { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
         {
-          k: 'items', type: 'list', label: 'Étapes', itemName: 'Étape', min: 3, max: 6, add: 'Ajouter une étape', blank: function () { return { time: '', text: '' }; },
-          fields: [{ k: 'time', label: 'Heure', type: 'text', help: 'Exemple : 7 h 30' }, { k: 'text', label: 'Ce qui se passe', type: 'text', max: 15 }]
+          k: 'items', type: 'list', label: 'Étapes', itemName: 'Étape', min: 2, max: 8, add: 'Ajouter une étape', blank: function () { return { time: '', text: '' }; },
+          fields: [{ k: 'time', label: 'Repère (heure, date, étape…)', type: 'text', help: 'Exemples : 7 h 30 · 1re année · 1990' }, { k: 'text', label: 'Ce qui se passe', type: 'text', max: 15 }]
         }]
     },
     points: {
@@ -107,6 +107,54 @@
         imageField,
         { k: 'points', type: 'points', label: 'Points', min: 2, max: 5 }]
     },
+    citation: {
+      label: 'Citation', desc: 'Un extrait de témoignage d’un professionnel, avec son nom et sa fonction.', noTitle: true,
+      blank: function () { return { title: '', quote: '', author: '', role: '', image: '', alt: '', decorative: false }; },
+      fields: [
+        { k: 'title', label: 'Titre (facultatif)', type: 'text', help: 'Exemple : Ils en parlent. ' + TITLE_HELP },
+        { k: 'quote', label: 'Citation', type: 'textarea', rows: 4, max: 60, help: 'Écris-la telle que la personne l’a dite, sans guillemets : ils sont ajoutés automatiquement.' },
+        { k: 'author', label: 'Prénom (ou nom)', type: 'text' },
+        { k: 'role', label: 'Fonction', type: 'text', help: 'Exemple : Éducatrice de jeunes enfants en crèche' },
+        { type: 'image', label: 'Portrait (facultatif)' }]
+    },
+    puces: {
+      label: 'Liste à puces', desc: 'Une liste d’éléments courts, à puces ou numérotée, avec une image facultative.',
+      blank: function () { return { title: '', intro: '', style: 'ul', items: [{ text: '' }, { text: '' }], image: '', alt: '', decorative: false }; },
+      fields: [
+        { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
+        { k: 'intro', label: 'Phrase d’introduction (facultatif)', type: 'text' },
+        { k: 'style', label: 'Présentation', type: 'select', options: [['ul', 'Puces'], ['ol', 'Numérotée (1, 2, 3…)']] },
+        {
+          k: 'items', type: 'list', label: 'Éléments', itemName: 'Élément', min: 1, max: 10, add: 'Ajouter un élément', blank: function () { return { text: '' }; },
+          fields: [{ k: 'text', label: 'Texte', type: 'textarea', rows: 2, max: 25 }]
+        },
+        { type: 'image', label: 'Image (facultatif)' }]
+    },
+    carrousel: {
+      label: 'Carrousel d’images', desc: 'Une suite d’images à faire défiler, par exemple une courte bande dessinée.',
+      blank: function () { return { title: '', intro: '', items: [{ image: '', alt: '', decorative: false, caption: '' }, { image: '', alt: '', decorative: false, caption: '' }] }; },
+      fields: [
+        { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
+        { k: 'intro', label: 'Phrase d’introduction (facultatif)', type: 'text' },
+        {
+          k: 'items', type: 'list', label: 'Images', itemName: 'Image', min: 2, max: 10, add: 'Ajouter une image', blank: function () { return { image: '', alt: '', decorative: false, caption: '' }; },
+          fields: [{ type: 'image', label: 'Image' }, { k: 'caption', label: 'Légende ou texte de la case (facultatif)', type: 'textarea', rows: 2, max: 30 }]
+        }]
+    },
+    dialogue: {
+      label: 'Dialogue', desc: 'Un échange imaginé entre deux personnes, par exemple un professionnel et une personne accompagnée.',
+      blank: function () { return { title: '', intro: '', nameA: 'Professionnel·le', nameB: 'Jeune', items: [{ who: 'A', text: '' }, { who: 'B', text: '' }] }; },
+      fields: [
+        { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
+        { k: 'intro', label: 'Phrase d’introduction (facultatif)', type: 'text' },
+        { k: 'nameA', label: 'Personnage 1 (bulles à gauche)', type: 'text' },
+        { k: 'nameB', label: 'Personnage 2 (bulles à droite)', type: 'text' },
+        {
+          k: 'items', type: 'list', label: 'Répliques', itemName: 'Réplique', min: 2, max: 14, add: 'Ajouter une réplique',
+          blank: function (arr) { var l = arr[arr.length - 1]; return { who: l && l.who === 'A' ? 'B' : 'A', text: '' }; },
+          fields: [{ k: 'who', label: 'Qui parle ?', type: 'select', options: [['A', 'Personnage 1 (à gauche)'], ['B', 'Personnage 2 (à droite)']] }, { k: 'text', label: 'Réplique', type: 'textarea', rows: 2, max: 30 }]
+        }]
+    },
     quiz: {
       label: 'Vrai ou faux / quiz', desc: 'Une affirmation ou une question, 2 à 4 réponses, la bonne réponse et une explication.',
       blank: function () { return { title: 'Vrai ou *faux* ?', question: '', answers: ['Vrai', 'Faux'], correct: 1, explanation: '' }; },
@@ -116,20 +164,78 @@
         { k: 'answers', type: 'answers', label: 'Réponses possibles', min: 2, max: 4 },
         { k: 'explanation', label: 'Explication affichée après la réponse', type: 'textarea', rows: 3, max: 40 }]
     },
+    qcm: {
+      label: 'Questionnaire (profils)', desc: 'Plusieurs questions à la suite, type test de personnalité. Selon la lettre la plus choisie, le jeune obtient le retour du profil correspondant. Ses réponses sont mélangées.',
+      blank: function () {
+        return {
+          title: 'Quel *profil* es-tu ?', intro: '', profiles: [{ name: '', feedback: '' }, { name: '', feedback: '' }],
+          questions: [{ question: '', a: '', b: '', c: '', d: '' }, { question: '', a: '', b: '', c: '', d: '' }]
+        };
+      },
+      fields: [
+        { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
+        { k: 'intro', label: 'Phrase d’introduction (facultatif)', type: 'text' },
+        {
+          k: 'profiles', type: 'list', letters: true, label: 'Profils possibles (résultats)', itemName: 'Profil', min: 2, max: 4, add: 'Ajouter un profil', blank: function () { return { name: '', feedback: '' }; },
+          fields: [{ k: 'name', label: 'Nom du profil (court)', type: 'text', help: 'Exemple : Plutôt à l’écoute' }, { k: 'feedback', label: 'Retour affiché si ce profil est majoritaire', type: 'textarea', rows: 3, max: 60 }]
+        },
+        {
+          k: 'questions', type: 'list', label: 'Questions', itemName: 'Question', min: 2, max: 12, add: 'Ajouter une question', blank: function () { return { question: '', a: '', b: '', c: '', d: '' }; },
+          fields: [
+            { k: 'question', label: 'Question', type: 'text' },
+            { k: 'a', label: 'Réponse A (compte pour le profil A)', type: 'text', max: 20 },
+            { k: 'b', label: 'Réponse B (compte pour le profil B)', type: 'text', max: 20 },
+            { k: 'c', label: 'Réponse C (profil C, si tu as 3 profils ou plus)', type: 'text', max: 20 },
+            { k: 'd', label: 'Réponse D (profil D, si tu as 4 profils)', type: 'text', max: 20 }]
+        }]
+    },
+    coche: {
+      label: 'Liste à cocher', desc: 'Le jeune coche ce qui lui correspond (compétences, qualités…) et voit combien il en a retenu.',
+      blank: function () { return { title: '', intro: '', items: [{ text: '' }, { text: '' }, { text: '' }], conclusion: '' }; },
+      fields: [
+        { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
+        { k: 'intro', label: 'Consigne', type: 'text', help: 'Exemple : Coche les qualités qui te ressemblent.' },
+        {
+          k: 'items', type: 'list', label: 'Propositions', itemName: 'Proposition', min: 2, max: 12, add: 'Ajouter une proposition', blank: function () { return { text: '' }; },
+          fields: [{ k: 'text', label: 'Texte', type: 'text', max: 15 }]
+        },
+        { k: 'conclusion', label: 'Message affiché avec le résultat (facultatif)', type: 'textarea', rows: 3, max: 40 }]
+    },
+    swipe: {
+      label: 'Cartes à trier (swipe)', desc: 'Le jeune fait glisser des cartes à droite (« ça me parle ») ou à gauche (« ça ne me parle pas »). À la fin, un message dépend du nombre de cartes retenues.',
+      blank: function () {
+        return {
+          title: '', intro: '', yes: 'Ça me parle', no: 'Ça ne me parle pas', items: [{ text: '' }, { text: '' }, { text: '' }],
+          resultYes: 'Tu sembles avoir les qualités requises pour ce métier ! Continue la fiche pour en savoir plus.',
+          resultNo: 'Ce n’est qu’indicatif : une qualité peut s’acquérir avec la formation et l’expérience. Tu peux aller explorer la fiche d’un autre métier, ou tenter quand même.'
+        };
+      },
+      fields: [
+        { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
+        { k: 'intro', label: 'Consigne', type: 'text', help: 'Exemple : Ces qualités te ressemblent-elles ?' },
+        { k: 'yes', label: 'Bouton de droite', type: 'text' },
+        { k: 'no', label: 'Bouton de gauche', type: 'text' },
+        {
+          k: 'items', type: 'list', label: 'Cartes', itemName: 'Carte', min: 3, max: 12, add: 'Ajouter une carte', blank: function () { return { text: '' }; },
+          fields: [{ k: 'text', label: 'Texte de la carte (une qualité, une situation de travail…)', type: 'text', max: 20 }]
+        },
+        { k: 'resultYes', label: 'Message si au moins la moitié des cartes sont retenues', type: 'textarea', rows: 3, max: 50 },
+        { k: 'resultNo', label: 'Message si moins de la moitié sont retenues', type: 'textarea', rows: 3, max: 50 }]
+    },
     moins: {
-      label: 'Ce qu’on dit moins', desc: 'Les réalités difficiles du métier. Cet écran est obligatoire dans chaque fiche : il évite d’idéaliser le métier.',
+      label: 'Accordéon', desc: 'Des sections qui s’ouvrent au toucher : réalités difficiles du métier, questions fréquentes, détails…',
       blank: function () { return { title: 'Ce qu’on *dit moins*', intro: '', items: [{ title: '', text: '' }, { title: '', text: '' }] }; },
       fields: [
         { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
         { k: 'intro', label: 'Phrase d’introduction (facultatif)', type: 'textarea', rows: 2 },
         {
-          k: 'items', type: 'list', label: 'Réalités du métier', itemName: 'Réalité', min: 2, max: 6, add: 'Ajouter une réalité', blank: function () { return { title: '', text: '' }; },
-          fields: [{ k: 'title', label: 'Intitulé (court)', type: 'text' }, { k: 'text', label: 'Explication', type: 'textarea', rows: 3, max: 40 }]
+          k: 'items', type: 'list', label: 'Sections', itemName: 'Section', min: 1, max: 8, add: 'Ajouter une section', blank: function () { return { title: '', text: '' }; },
+          fields: [{ k: 'title', label: 'Titre de la section (court)', type: 'text' }, { k: 'text', label: 'Texte', type: 'textarea', rows: 3, max: 40 }]
         }]
     },
     etoi: {
-      label: 'Et toi ?', desc: 'Une question pour faire réfléchir, sans réponse attendue.',
-      blank: function () { return { title: 'Et *toi* ?', question: '', pistes: '' }; },
+      label: 'Pistes de réflexion', desc: 'Une question pour faire réfléchir, sans réponse attendue, et quelques pistes.',
+      blank: function () { return { title: 'Pistes de *réflexion*', question: '', pistes: '' }; },
       fields: [
         { k: 'title', label: 'Titre', type: 'text', help: TITLE_HELP },
         { k: 'question', label: 'Question de réflexion', type: 'text' },
@@ -156,7 +262,7 @@
         }]
     }
   };
-  var ORDER = ['cover', 'textimage', 'video', 'cartes', 'onglets', 'journee', 'points', 'quiz', 'moins', 'etoi', 'plus'];
+  var ORDER = ['cover', 'textimage', 'puces', 'citation', 'video', 'carrousel', 'cartes', 'onglets', 'journee', 'points', 'dialogue', 'moins', 'quiz', 'qcm', 'coche', 'swipe', 'etoi', 'plus'];
 
   /* ---------- État ---------- */
   var state, sel = 0, mode = 'mobile', placingStatus = '';
@@ -296,15 +402,15 @@
     function draw(focusIdx) {
       box.innerHTML = '';
       arr.forEach(function (it, i) {
-        var card = h('fieldset', { class: 'item' }, h('legend', { text: f.itemName + ' ' + (i + 1) }));
-        f.fields.forEach(function (sf) { card.append(fText(sf, it)); });
+        var card = h('fieldset', { class: 'item' }, h('legend', { text: f.itemName + ' ' + (f.letters ? String.fromCharCode(65 + i) : i + 1) }));
+        buildFields(f.fields, it, card);
         card.append(h('div', { class: 'row tools' },
           h('button', { type: 'button', class: 'btn sec small', disabled: i === 0, 'aria-label': 'Monter : ' + f.itemName + ' ' + (i + 1), onclick: function () { move(i, -1); } }, '↑ Monter'),
           h('button', { type: 'button', class: 'btn sec small', disabled: i === arr.length - 1, 'aria-label': 'Descendre : ' + f.itemName + ' ' + (i + 1), onclick: function () { move(i, 1); } }, '↓ Descendre'),
           h('button', { type: 'button', class: 'btn sec small danger', disabled: arr.length <= f.min, onclick: function () { arr.splice(i, 1); draw(); changed(); } }, 'Supprimer')));
         box.append(card);
       });
-      box.append(h('button', { type: 'button', class: 'btn sec', disabled: arr.length >= f.max, onclick: function () { arr.push(f.blank()); draw(arr.length - 1); changed(); } }, '+ ' + f.add));
+      box.append(h('button', { type: 'button', class: 'btn sec', disabled: arr.length >= f.max, onclick: function () { arr.push(f.blank(arr)); draw(arr.length - 1); changed(); } }, '+ ' + f.add));
       if (focusIdx != null) { var c = box.querySelectorAll('.item')[focusIdx]; if (c) c.querySelector('input,textarea').focus(); }
     }
     function move(i, d) { var t = arr[i]; arr[i] = arr[i + d]; arr[i + d] = t; draw(); changed(); }
@@ -377,11 +483,21 @@
     return wrap;
   }
 
+  function fSelect(f, obj) {
+    var id = 'f' + (++fid), sel = h('select', { id: id });
+    f.options.forEach(function (o) { sel.append(h('option', { value: o[0], text: o[1] })); });
+    if (obj[f.k] == null) obj[f.k] = f.options[0][0];
+    sel.value = obj[f.k];
+    sel.addEventListener('change', function () { obj[f.k] = sel.value; changed(); });
+    return h('div', { class: 'fld' }, h('label', { for: id, text: f.label }), sel);
+  }
+
   function buildFields(fields, obj, parent) {
     fields.forEach(function (f) {
       var el;
       if (f.type === 'text' || f.type === 'textarea') el = fText(f, obj);
       else if (f.type === 'image') el = fImage(f, obj);
+      else if (f.type === 'select') el = fSelect(f, obj);
       else if (f.type === 'list') el = fList(f, obj);
       else if (f.type === 'answers') el = fAnswers(f, obj);
       else if (f.type === 'points') el = fPoints(f, obj);
@@ -399,24 +515,35 @@
     buildFields(d.fields, s, elForm);
   }
   function redrawFormKeepFocus() {
-    var y = elForm.scrollTop, id = document.activeElement && document.activeElement.id;
-    renderForm(); elForm.scrollTop = y;
+    var y = window.scrollY, id = document.activeElement && document.activeElement.id;
+    renderForm(); window.scrollTo(0, y);
     if (id) { var e = document.getElementById(id); if (e) e.focus(); }
   }
 
   /* ---------- Liste des écrans ---------- */
   var dragFrom = -1;
-  function screenLabel(s) { return plain(s.title) || (s.type === 'cover' ? '' : '') || T[s.type].label; }
+  function screenLabel(s) { return plain(s.title) || (s.type === 'citation' && s.author) || T[s.type].label; }
+  // Message sans le préfixe « Écran 3 (Vidéo) : » pour les infobulles
+  function shortMsg(m) {
+    var t = String(m).replace(/^Écran \d+ \([^)]*\) : /, '');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
   function refreshList() {
-    var issues = check(), bad = {};
-    issues.forEach(function (x) { if (x.i != null && x.lvl !== 'info') bad[x.i] = Math.max(bad[x.i] || 0, x.lvl === 'error' ? 2 : 1); });
+    var issues = check(), bad = {}, by = {};
+    issues.forEach(function (x) {
+      if (x.i == null || x.lvl === 'info') return;
+      bad[x.i] = Math.max(bad[x.i] || 0, x.lvl === 'error' ? 2 : 1);
+      (by[x.i] = by[x.i] || []).push(x);
+    });
     elList.innerHTML = '';
     state.screens.forEach(function (s, i) {
       var li = h('li', { class: i === sel ? 'cur' : '', draggable: 'true' });
       var main = h('button', { type: 'button', class: 'pick', 'aria-current': i === sel ? 'true' : null, onclick: function () { select(i); } },
         h('span', { class: 'num', text: String(i + 1) }),
         h('span', { class: 'lbl' }, h('strong', { text: screenLabel(s) }), h('small', { text: T[s.type].label })),
-        bad[i] ? h('span', { class: 'flag ' + (bad[i] === 2 ? 'err' : 'warn'), title: bad[i] === 2 ? 'À corriger' : 'À vérifier', 'aria-label': bad[i] === 2 ? 'à corriger' : 'à vérifier', text: '!' }) : '');
+        bad[i] ? h('span', { class: 'flag ' + (bad[i] === 2 ? 'err' : 'warn'), 'aria-hidden': 'true' }, '!',
+          h('span', { class: 'tip' }, by[i].map(function (x) { return h('span', { class: 'tl ' + x.lvl, text: shortMsg(x.m) }); }))) : '',
+        bad[i] ? h('span', { class: 'sr-only', text: ' – ' + by[i].length + ' alerte' + (by[i].length > 1 ? 's' : '') + ' : ' + by[i].map(function (x) { return shortMsg(x.m); }).join(' ; ') }) : '');
       var tools = h('span', { class: 'tools' },
         h('button', { type: 'button', 'aria-label': 'Monter l’écran ' + (i + 1), disabled: i === 0, onclick: function () { moveScreen(i, i - 1); } }, '↑'),
         h('button', { type: 'button', 'aria-label': 'Descendre l’écran ' + (i + 1), disabled: i === state.screens.length - 1, onclick: function () { moveScreen(i, i + 1); } }, '↓'),
@@ -505,7 +632,7 @@
     (function walk(o) {
       if (typeof o === 'string') { n += words(o); return; }
       if (Array.isArray(o)) { o.forEach(walk); return; }
-      if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { if (!/^(id|type|image|alt|url|x|y|correct|decorative)$/.test(k)) walk(o[k]); });
+      if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { if (!/^(id|type|image|alt|url|x|y|correct|decorative|who|style)$/.test(k)) walk(o[k]); });
     })(s);
     return n;
   }
@@ -515,25 +642,52 @@
     var scr = state.screens;
     if (!scr.length) { P('error', null, 'La fiche est vide.'); return out; }
     if (scr[0].type !== 'cover') P('warn', 0, 'Le premier écran n’est pas une couverture.');
-    if (!scr.some(function (s) { return s.type === 'moins'; })) P('error', null, 'Il manque l’écran « Ce qu’on dit moins » (obligatoire dans chaque fiche).');
     scr.forEach(function (s, i) {
       var n = 'Écran ' + (i + 1) + ' (' + T[s.type].label + ')';
-      if (!plain(s.title) && s.type !== 'cover') P('warn', i, n + ' : le titre est vide.');
+      if (!plain(s.title) && s.type !== 'cover' && !T[s.type].noTitle) P('warn', i, n + ' : le titre est vide.');
       if (s.type === 'cover' && !plain(s.title)) P('error', i, n + ' : l’intitulé du métier est vide.');
-      if ((s.type === 'cover' || s.type === 'textimage' || s.type === 'points') && s.image && !s.decorative && !String(s.alt || '').trim()) P('error', i, n + ' : il manque le texte alternatif de l’image.');
+      if ((s.type === 'cover' || s.type === 'textimage' || s.type === 'points' || s.type === 'citation' || s.type === 'puces') && s.image && !s.decorative && !String(s.alt || '').trim()) P('error', i, n + ' : il manque le texte alternatif de l’image.');
       if (s.type === 'points' && !s.image) P('error', i, n + ' : il manque l’image sur laquelle placer les points.');
       if (s.type === 'points') (s.points || []).forEach(function (p, k) { if (!String(p.text).trim()) P('error', i, n + ' : le texte du point ' + (k + 1) + ' est vide.'); });
       if (s.type === 'video') {
         if (!String(s.transcript || '').trim()) P('error', i, n + ' : il manque la transcription ou le résumé de la vidéo.');
         if (!String(s.url || '').trim()) P('warn', i, n + ' : aucun lien vidéo, l’emplacement « Vidéo à venir » sera affiché.');
         else if (!RT.embedUrl(s.url)) P('error', i, n + ' : le lien vidéo n’est pas reconnu (YouTube, Vimeo ou PeerTube).');
-        else P('info', i, n + ' : vérifie que l’autorisation de droit à l’image et à la voix est signée.');
+        else P('info', i, n + ' : si des personnes apparaissent dans la vidéo, vérifie que leur autorisation de droit à l’image et à la voix est signée.');
       }
       if (s.type === 'quiz') {
         if (!String(s.question || '').trim()) P('error', i, n + ' : la question est vide.');
         if ((s.answers || []).some(function (a) { return !String(a).trim(); })) P('error', i, n + ' : une réponse est vide.');
       }
       if (s.type === 'etoi' && !String(s.question || '').trim()) P('error', i, n + ' : la question est vide.');
+      var empty = function (v) { return !String(v == null ? '' : v).trim(); };
+      if (s.type === 'citation' && empty(s.quote)) P('error', i, n + ' : la citation est vide.');
+      if (s.type === 'citation' && empty(s.author)) P('warn', i, n + ' : le nom de la personne citée est vide.');
+      if (s.type === 'puces' && (s.items || []).some(function (x) { return empty(x.text); })) P('error', i, n + ' : un élément de la liste est vide.');
+      if (s.type === 'carrousel') (s.items || []).forEach(function (x, k) {
+        if (empty(x.image)) P('error', i, n + ' : l’image ' + (k + 1) + ' est manquante.');
+        else if (!x.decorative && empty(x.alt)) P('error', i, n + ' : il manque le texte alternatif de l’image ' + (k + 1) + '.');
+      });
+      if (s.type === 'dialogue') {
+        if ((s.items || []).some(function (x) { return empty(x.text); })) P('error', i, n + ' : une réplique est vide.');
+        if (empty(s.nameA) || empty(s.nameB)) P('warn', i, n + ' : le nom d’un des personnages est vide.');
+      }
+      if (s.type === 'coche' && (s.items || []).some(function (x) { return empty(x.text); })) P('error', i, n + ' : une proposition est vide.');
+      if (s.type === 'swipe') {
+        if ((s.items || []).some(function (x) { return empty(x.text); })) P('error', i, n + ' : une carte est vide.');
+        if (empty(s.resultYes) || empty(s.resultNo)) P('warn', i, n + ' : un des messages de fin est vide.');
+      }
+      if (s.type === 'qcm') {
+        var np = (s.profiles || []).length, LT = ['a', 'b', 'c', 'd'];
+        (s.profiles || []).forEach(function (p, k) {
+          if (empty(p.feedback)) P('error', i, n + ' : le retour du profil ' + String.fromCharCode(65 + k) + ' est vide.');
+          if (empty(p.name)) P('warn', i, n + ' : le nom du profil ' + String.fromCharCode(65 + k) + ' est vide.');
+        });
+        (s.questions || []).forEach(function (q, k) {
+          if (empty(q.question)) P('error', i, n + ' : le texte de la question ' + (k + 1) + ' est vide.');
+          for (var j = 0; j < np; j++) if (empty(q[LT[j]])) P('error', i, n + ' : la réponse ' + String.fromCharCode(65 + j) + ' de la question ' + (k + 1) + ' est vide.');
+        });
+      }
       var o = []; overs(T[s.type].fields, s, n, o);
       o.forEach(function (m) { P('warn', i, m); });
       var w = screenWords(s);

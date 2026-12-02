@@ -41,7 +41,7 @@ textarea{resize:vertical}
 @media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.list{position:static}}
 
 .screens{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.screens li{min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:2px;border:2px solid var(--line);border-radius:12px;padding:4px;background:#fff}
+.screens li{position:relative;min-width:0;display:flex;flex-direction:column;gap:2px;border:2px solid var(--line);border-radius:12px;padding:4px;background:#fff}
 .screens li.cur{border-color:var(--blue);background:var(--lav)}
 .screens li.over{border-style:dashed;border-color:var(--blue)}
 .pick{min-width:0;display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:4px 6px;border-radius:8px;min-height:44px}
@@ -110,3 +110,15 @@ dialog h3{font-size:1rem;margin:16px 0 6px}
 .link{border:0;background:none;padding:0;text-align:left;color:var(--blue);text-decoration:underline}
 .steps{padding-left:1.3em;margin:0 0 12px}.steps li{margin-bottom:8px}
 #exp-title{flex:1;min-width:200px}
+
+select{width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:9px;background:#fff}
+select:focus{border-color:var(--blue)}
+
+/* Infobulle des alertes sur la liste des écrans */
+.flag{position:relative}
+.flag .tip{display:none;position:absolute;right:-6px;top:30px;z-index:30;width:min(270px,70vw);padding:8px 10px;border-radius:12px;background:var(--ink);color:#fff;font-size:.8rem;font-weight:500;line-height:1.35;text-align:left;box-shadow:0 6px 24px rgba(32,27,76,.35);cursor:default}
+.flag:hover .tip,.pick:focus-visible .tip{display:block}
+.tip .tl{display:block;padding-left:14px;position:relative}
+.tip .tl+.tl{margin-top:5px}
+.tip .tl::before{content:"";position:absolute;left:0;top:.4em;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.tip .tl.error::before{background:#ff6b5e}

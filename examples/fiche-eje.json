@@ -167,6 +167,33 @@
       "explanation": "L'EJE a un diplôme d'État de niveau bac + 3. Il conçoit un projet éducatif, observe le développement de chaque enfant et accompagne les familles."
     },
     {
+      "id": "ex12",
+      "type": "swipe",
+      "title": "Ces qualités te *ressemblent-elles* ?",
+      "intro": "Fais glisser chaque carte à droite si ça te ressemble, à gauche sinon.",
+      "yes": "Ça me parle",
+      "no": "Ça ne me parle pas",
+      "items": [
+        {
+          "text": "J'ai de la patience"
+        },
+        {
+          "text": "Je remarque les petits détails"
+        },
+        {
+          "text": "J'aime inventer des jeux"
+        },
+        {
+          "text": "Je sais écouter sans juger"
+        },
+        {
+          "text": "J'aime travailler en équipe"
+        }
+      ],
+      "resultYes": "Tu sembles avoir les qualités requises pour ce métier ! Continue la fiche pour en savoir plus.",
+      "resultNo": "Ce n'est qu'indicatif : une qualité peut s'acquérir avec la formation et l'expérience. Tu peux aller explorer la fiche d'un autre métier, ou tenter quand même."
+    },
+    {
       "id": "ex10",
       "type": "etoi",
       "title": "Et *toi* ?",

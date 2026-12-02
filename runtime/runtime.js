@@ -5,8 +5,10 @@
 
   var LABELS = {
     cover: 'Couverture', textimage: 'Texte et image', video: 'Vidéo', cartes: 'Cartes mémo',
-    onglets: 'Lieux d’exercice', journee: 'Journée type', points: 'Image à points',
-    quiz: 'Vrai ou faux', moins: 'Ce qu’on dit moins', etoi: 'Et toi ?', plus: 'Pour aller plus loin'
+    onglets: 'Onglets', journee: 'Frise chronologique', points: 'Image à points',
+    citation: 'Citation', puces: 'Liste à puces', carrousel: 'Carrousel d’images', dialogue: 'Dialogue',
+    quiz: 'Vrai ou faux', qcm: 'Questionnaire', coche: 'Liste à cocher', swipe: 'Cartes à trier',
+    moins: 'Accordéon', etoi: 'Pistes de réflexion', plus: 'Pour aller plus loin'
   };
 
   /* ---------- Utilitaires ---------- */
@@ -82,7 +84,14 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- Rendu des écrans ---------- */
-  function head(s) { return '<h2 class="fs-h" id="fs-h" tabindex="-1">' + title(s.title) + '</h2>'; }
+  // Mémoire des écrans interactifs (pour retrouver sa progression en changeant d'écran)
+  var mem = {};
+  function key(s) { return s.id || ('i' + cur); }
+  function M(s) { return mem[key(s)] || (mem[key(s)] = {}); }
+  function head(s) {
+    var empty = !String(s.title || '').trim();
+    return '<h2 class="fs-h' + (empty ? ' sr-only' : '') + '" id="fs-h" tabindex="-1">' + (empty ? esc(LABELS[s.type] || '') : title(s.title)) + '</h2>';
+  }
   function media(s) {
     var src = safeImg(s.image);
     if (!src) return '';
@@ -122,9 +131,9 @@
     },
     onglets: function (s) {
       var it = items(s);
-      return head(s) + '<div class="tabs"><div class="tablist" role="tablist" aria-label="' + esc(plain(s.title)) + '">' + it.map(function (t, i) {
+      return head(s) + '<div class="tabs"><div class="tabs-wrap"><button type="button" class="tab-arrow l" aria-hidden="true" tabindex="-1" hidden>‹</button><div class="tablist" role="tablist" aria-label="' + esc(plain(s.title) || 'Onglets') + '">' + it.map(function (t, i) {
         return '<button type="button" class="tab" role="tab" id="tab' + i + '" aria-selected="' + (i === 0) + '" aria-controls="pan' + i + '" tabindex="' + (i === 0 ? 0 : -1) + '">' + esc(t.name) + '</button>';
-      }).join('') + '</div>' + it.map(function (t, i) {
+      }).join('') + '</div><button type="button" class="tab-arrow r" aria-hidden="true" tabindex="-1" hidden>›</button></div>' + it.map(function (t, i) {
         return '<div class="tabpanel" role="tabpanel" id="pan' + i + '" aria-labelledby="tab' + i + '" tabindex="0"' + (i ? ' hidden' : '') + '>' + rich(t.text) + '</div>';
       }).join('') + '</div>';
     },
@@ -162,6 +171,45 @@
         (p.length ? '<ul class="piste">' + p.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ul>' : '') +
         '<p class="hint">Il n’y a pas de bonne ou de mauvaise réponse : prends le temps d’y réfléchir.</p>';
     },
+    citation: function (s) {
+      var cap = (s.author || s.role) ? '<figcaption>' + (s.author ? '<strong>' + esc(s.author) + '</strong>' : '') + (s.role ? '<span>' + esc(s.role) + '</span>' : '') + '</figcaption>' : '';
+      return split('', s, head(s) + '<figure class="quote"><blockquote><p>' + inline(s.quote) + '</p></blockquote>' + cap + '</figure>');
+    },
+    puces: function (s) {
+      var tag = s.style === 'ol' ? 'ol' : 'ul';
+      return split('', s, head(s) + (s.intro ? rich(s.intro) : '') + '<' + tag + ' class="bul">' + items(s).map(function (x) { return '<li>' + inline(x.text) + '</li>'; }).join('') + '</' + tag + '>');
+    },
+    carrousel: function (s) {
+      return head(s) + (s.intro ? rich(s.intro) : '') +
+        '<div class="carousel" role="group" aria-roledescription="carrousel" aria-label="' + esc(plain(s.title) || 'Images') + '">' +
+        '<div class="cs-view" id="cs-view" aria-live="polite" aria-atomic="true"></div>' +
+        '<div class="cs-bar"><button type="button" class="btn sec cs-btn" id="cs-prev" aria-label="Image précédente">‹</button><span class="cs-count" id="cs-count"></span><button type="button" class="btn sec cs-btn" id="cs-next" aria-label="Image suivante">›</button></div></div>';
+    },
+    dialogue: function (s) {
+      var A = s.nameA || 'Personne 1', B = s.nameB || 'Personne 2';
+      return head(s) + (s.intro ? rich(s.intro) : '') + '<ol class="dlg">' + items(s).map(function (l) {
+        var b = l.who === 'B';
+        return '<li class="turn ' + (b ? 'r' : 'l') + '"><span class="who">' + esc(b ? B : A) + '</span><p>' + inline(l.text) + '</p></li>';
+      }).join('') + '</ol>';
+    },
+    coche: function (s) {
+      return head(s) + (s.intro ? rich(s.intro) : '') +
+        '<fieldset class="quiz chk"><legend class="sr-only">' + esc(plain(s.title) || 'Liste à cocher') + '</legend>' + items(s).map(function (x, i) {
+          return '<label class="opt"><input type="checkbox" value="' + i + '"><span>' + esc(x.text) + '</span></label>';
+        }).join('') + '</fieldset><p class="hint" id="ck-count" aria-live="polite"></p>' +
+        '<button type="button" class="btn" id="ck-res">Voir mon résultat</button><div class="feedback info" id="ck-fb" aria-live="polite"></div>';
+    },
+    swipe: function (s) {
+      return head(s) + (s.intro ? rich(s.intro) : '') +
+        '<div class="swipe" id="sw" role="group" aria-label="Cartes à trier"><p class="hint" id="sw-n"></p>' +
+        '<div class="sw-stack" id="sw-stack"></div>' +
+        '<p class="hint sw-help">Fais glisser la carte vers la droite ou la gauche, ou utilise les boutons.</p>' +
+        '<div class="sw-btns"><button type="button" class="btn sec" id="sw-no">✕ ' + esc(s.no || 'Ça ne me parle pas') + '</button><button type="button" class="btn" id="sw-yes">✓ ' + esc(s.yes || 'Ça me parle') + '</button></div>' +
+        '<div class="sr-only" id="sw-live" aria-live="polite"></div><div id="sw-res" class="more-card" hidden></div></div>';
+    },
+    qcm: function (s) {
+      return head(s) + (s.intro ? rich(s.intro) : '') + '<div class="qcm" id="qcm"></div>';
+    },
     plus: function (s) {
       return head(s) + (s.intro ? rich(s.intro) : '') + '<div class="more">' + items(s).map(function (c) {
         var l = safeLink(c.url);
@@ -184,14 +232,34 @@
       });
     },
     onglets: function (el) {
-      var tabs = [].slice.call(el.querySelectorAll('[role=tab]'));
+      var tabs = [].slice.call(el.querySelectorAll('[role=tab]')), tl = el.querySelector('.tablist');
+      var al = el.querySelector('.tab-arrow.l'), ar = el.querySelector('.tab-arrow.r');
+      function arrows() {
+        var over = tl.scrollWidth > tl.clientWidth + 2;
+        al.hidden = ar.hidden = !over;
+        if (over) {
+          al.classList.toggle('off', tl.scrollLeft <= 2);
+          ar.classList.toggle('off', tl.scrollLeft + tl.clientWidth >= tl.scrollWidth - 2);
+        }
+      }
+      function scrollBy(d) { tl.scrollTo({ left: tl.scrollLeft + d * Math.max(120, tl.clientWidth * 0.6), behavior: reduce ? 'auto' : 'smooth' }); }
+      al.addEventListener('click', function () { scrollBy(-1); });
+      ar.addEventListener('click', function () { scrollBy(1); });
+      tl.addEventListener('scroll', arrows, { passive: true });
+      window.addEventListener('resize', arrows);
+      arrows(); setTimeout(arrows, 60);
+      function reveal(t) {
+        var l = t.offsetLeft - 44, r = t.offsetLeft + t.offsetWidth + 44;
+        if (l < tl.scrollLeft) tl.scrollTo({ left: Math.max(0, l) });
+        else if (r > tl.scrollLeft + tl.clientWidth) tl.scrollTo({ left: r - tl.clientWidth });
+      }
       function sel(t, focus) {
         tabs.forEach(function (x) {
           var on = x === t;
           x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
           el.querySelector('#' + x.getAttribute('aria-controls')).hidden = !on;
         });
-        if (focus) t.focus({ preventScroll: true });
+        if (focus) { t.focus({ preventScroll: true }); reveal(t); }
       }
       tabs.forEach(function (t, i) {
         t.addEventListener('click', function () { sel(t); });
@@ -228,6 +296,139 @@
         fb.className = 'feedback ' + (good ? 'ok' : 'ko');
         fb.textContent = (good ? 'Bien vu ! ' : 'Pas tout à fait. La bonne réponse est : « ' + (s.answers[+s.correct || 0] || '') + ' ». ') + (s.explanation || '');
       });
+    },
+    carrousel: function (el, s) {
+      var m = M(s), it = items(s).filter(function (x) { return safeImg(x.image); }), n = it.length;
+      var view = el.querySelector('#cs-view'), cnt = el.querySelector('#cs-count'), pv = el.querySelector('#cs-prev'), nx = el.querySelector('#cs-next'), box = el.querySelector('.carousel');
+      m.i = Math.min(m.i || 0, Math.max(n - 1, 0));
+      function draw() {
+        if (!n) { view.innerHTML = '<p class="hint">Aucune image.</p>'; cnt.textContent = ''; return; }
+        var x = it[m.i];
+        view.innerHTML = '<figure class="cs-fig"><img src="' + esc(safeImg(x.image)) + '" alt="' + (x.decorative ? '' : esc(x.alt)) + '">' + (x.caption ? '<figcaption>' + inline(x.caption) + '</figcaption>' : '') + '</figure>';
+        cnt.textContent = (m.i + 1) + ' / ' + n;
+        pv.setAttribute('aria-disabled', m.i === 0); nx.setAttribute('aria-disabled', m.i >= n - 1);
+      }
+      function go(d) { var k = m.i + d; if (k < 0 || k >= n) return; m.i = k; draw(); }
+      pv.addEventListener('click', function () { go(-1); });
+      nx.addEventListener('click', function () { go(1); });
+      box.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      });
+      var sx = 0, sy = 0;
+      box.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      box.addEventListener('touchend', function (e) {
+        var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      draw();
+    },
+    coche: function (el, s) {
+      var m = M(s), boxes = [].slice.call(el.querySelectorAll('.chk input')), n = boxes.length, cnt = el.querySelector('#ck-count'), fb = el.querySelector('#ck-fb');
+      m.on = m.on || [];
+      function upd() { cnt.textContent = m.on.length + ' / ' + n + ' coché' + (m.on.length > 1 ? 's' : ''); }
+      boxes.forEach(function (b, i) {
+        b.checked = m.on.indexOf(i) > -1;
+        b.addEventListener('change', function () {
+          m.on = boxes.map(function (x, k) { return x.checked ? k : -1; }).filter(function (k) { return k >= 0; });
+          upd(); fb.className = 'feedback info'; fb.textContent = '';
+        });
+      });
+      el.querySelector('#ck-res').addEventListener('click', function () {
+        var y = m.on.length;
+        fb.className = 'feedback info';
+        fb.innerHTML = '<strong>Tu as coché ' + y + ' proposition' + (y > 1 ? 's' : '') + ' sur ' + n + '.</strong>' + (s.conclusion ? rich(s.conclusion) : '');
+      });
+      upd();
+    },
+    swipe: function (el, s) {
+      var m = M(s), cards = items(s), n = cards.length, busy = false;
+      var stack = el.querySelector('#sw-stack'), nEl = el.querySelector('#sw-n'), live = el.querySelector('#sw-live'), res = el.querySelector('#sw-res');
+      var btns = el.querySelector('.sw-btns'), help = el.querySelector('.sw-help'), root = el.querySelector('#sw');
+      m.ans = m.ans || [];
+      function draw(announce) {
+        var i = m.ans.length;
+        if (i >= n) return finish(announce);
+        res.hidden = true; btns.hidden = false; help.hidden = false; stack.hidden = false;
+        nEl.textContent = 'Carte ' + (i + 1) + ' sur ' + n;
+        stack.innerHTML = '<div class="sw-card sw-back" aria-hidden="true"></div><div class="sw-card" id="sw-card"><span class="sw-tag yes" aria-hidden="true">✓</span><span class="sw-tag no" aria-hidden="true">✕</span><p>' + inline(cards[i].text) + '</p></div>';
+        if (announce) live.textContent = 'Carte ' + (i + 1) + ' sur ' + n + ' : ' + plain(cards[i].text);
+        bind(stack.querySelector('#sw-card'));
+      }
+      function finish(announce) {
+        var y = m.ans.filter(Boolean).length, ok = y * 2 >= n;
+        stack.hidden = true; btns.hidden = true; help.hidden = true; nEl.textContent = 'Terminé';
+        res.hidden = false;
+        res.innerHTML = '<h3 tabindex="-1" id="sw-rt">Tu as retenu ' + y + ' carte' + (y > 1 ? 's' : '') + ' sur ' + n + '</h3>' + rich(ok ? s.resultYes : s.resultNo) + '<button type="button" class="btn sec" id="sw-redo">Recommencer</button>';
+        res.querySelector('#sw-redo').addEventListener('click', function () { m.ans = []; draw(true); el.querySelector('#sw-yes').focus({ preventScroll: true }); });
+        if (announce) res.querySelector('#sw-rt').focus({ preventScroll: true });
+      }
+      function decide(yes, card) {
+        if (busy) return; busy = true;
+        card = card || stack.querySelector('#sw-card');
+        card.classList.add(yes ? 'out-yes' : 'out-no');
+        var done = function () { m.ans.push(yes); busy = false; draw(true); };
+        if (reduce) done(); else setTimeout(done, 220);
+      }
+      function bind(card) {
+        var x0 = null, dx = 0;
+        card.addEventListener('pointerdown', function (e) { if (busy) return; x0 = e.clientX; dx = 0; try { card.setPointerCapture(e.pointerId); } catch (x) { } card.classList.add('drag'); });
+        card.addEventListener('pointermove', function (e) {
+          if (x0 === null) return;
+          dx = e.clientX - x0;
+          card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 18) + 'deg)';
+          card.dataset.dir = dx > 40 ? 'yes' : dx < -40 ? 'no' : '';
+        });
+        function end() {
+          if (x0 === null) return;
+          var d = dx; x0 = null; card.classList.remove('drag');
+          if (Math.abs(d) > 90) decide(d > 0, card); else { card.style.transform = ''; card.dataset.dir = ''; }
+        }
+        card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+      }
+      el.querySelector('#sw-yes').addEventListener('click', function () { decide(true); });
+      el.querySelector('#sw-no').addEventListener('click', function () { decide(false); });
+      root.addEventListener('keydown', function (e) {
+        if (res.hidden === false || (e.target.closest && e.target.closest('#sw-res'))) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); decide(true); } else if (e.key === 'ArrowLeft') { e.preventDefault(); decide(false); }
+      });
+      draw(false);
+    },
+    qcm: function (el, s) {
+      var box = el.querySelector('#qcm'), profs = s.profiles || [], qs = s.questions || [], LT = ['a', 'b', 'c', 'd'];
+      if (!profs.length || !qs.length) { box.innerHTML = '<p class="hint">Ce questionnaire est incomplet.</p>'; return; }
+      var m = M(s);
+      function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+      m.order = m.order || qs.map(function (q) {
+        var o = []; for (var k = 0; k < profs.length && k < 4; k++) if (String(q[LT[k]] || '').trim()) o.push(k);
+        return shuffle(o);
+      });
+      m.ans = m.ans || []; m.step = m.step || 0;
+      function draw(focus) {
+        if (m.step >= qs.length) return result(focus);
+        var q = qs[m.step], sel = m.ans[m.step];
+        box.innerHTML = '<div class="qprog" aria-hidden="true"><span style="width:' + (m.step / qs.length * 100) + '%"></span></div><p class="hint">Question ' + (m.step + 1) + ' sur ' + qs.length + '</p>' +
+          '<fieldset class="quiz"><legend tabindex="-1" id="qq">' + inline(q.question) + '</legend>' + m.order[m.step].map(function (k) {
+            return '<label class="opt"><input type="radio" name="qc" value="' + k + '"' + (sel === k ? ' checked' : '') + '><span>' + esc(q[LT[k]]) + '</span></label>';
+          }).join('') + '</fieldset><div class="qnav">' + (m.step ? '<button type="button" class="btn sec" id="qprev">← Précédent</button>' : '<span></span>') +
+          '<button type="button" class="btn" id="qnext"' + (sel == null ? ' disabled' : '') + '>' + (m.step === qs.length - 1 ? 'Voir mon résultat' : 'Suivant →') + '</button></div>';
+        var nx = box.querySelector('#qnext');
+        box.querySelectorAll('input').forEach(function (r) { r.addEventListener('change', function () { m.ans[m.step] = +r.value; nx.disabled = false; }); });
+        nx.addEventListener('click', function () { m.step++; draw(true); });
+        var pv = box.querySelector('#qprev'); if (pv) pv.addEventListener('click', function () { m.step--; draw(true); });
+        if (focus) box.querySelector('#qq').focus({ preventScroll: true });
+      }
+      function result(focus) {
+        var c = profs.map(function () { return 0; }), win = [];
+        m.ans.forEach(function (k) { if (k != null && c[k] != null) c[k]++; });
+        var mx = Math.max.apply(null, c);
+        c.forEach(function (v, k) { if (v === mx) win.push(k); });
+        box.innerHTML = '<h3 class="qres" tabindex="-1" id="qq">' + (win.length > 1 ? 'Tu te reconnais dans plusieurs profils' : 'Ton résultat') + '</h3>' +
+          win.map(function (k) { return '<div class="more-card"><h3>' + esc(profs[k].name || 'Profil ' + String.fromCharCode(65 + k)) + '</h3>' + rich(profs[k].feedback) + '</div>'; }).join('') +
+          '<button type="button" class="btn sec" id="qredo">Refaire le questionnaire</button>';
+        box.querySelector('#qredo').addEventListener('click', function () { delete mem[key(s)]; I.qcm(el, s); box.querySelector('#qq').focus({ preventScroll: true }); });
+        if (focus) box.querySelector('#qq').focus({ preventScroll: true });
+      }
+      draw(false);
     },
     moins: function (el) {
       el.querySelectorAll('.acc-btn').forEach(function (b) {
@@ -298,14 +499,14 @@
     }
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    if (e.target.closest && e.target.closest('input,select,textarea,[role=tablist]')) return;
+    if (e.target.closest && e.target.closest('input,select,textarea,[role=tablist],.carousel,.swipe')) return;
     go(cur + (e.key === 'ArrowRight' ? 1 : -1));
   });
 
   var sx = 0, sy = 0, swipe = true;
   stage.addEventListener('touchstart', function (e) {
     var t = e.touches[0]; sx = t.clientX; sy = t.clientY;
-    swipe = !(e.target.closest && e.target.closest('.tablist'));
+    swipe = !(e.target.closest && e.target.closest('.tablist,.carousel,.swipe'));
   }, { passive: true });
   stage.addEventListener('touchend', function (e) {
     if (!swipe) return;
