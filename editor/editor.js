@@ -599,7 +599,23 @@
     if (id) { var e = document.getElementById(id); if (e) e.focus(); }
   }
   function refreshAll() { renderForm(); refreshList(); refreshPreview(); }
-  function select(loc) { sel = loc; refreshAll(); }
+  // Chapitres repliés dans le plan (simple confort d'affichage, mémorisé dans ce navigateur, absent de la fiche)
+  var COLKEY = 'fs-fiche-editeur-replies', collapsed = {};
+  try { collapsed = JSON.parse(localStorage.getItem(COLKEY)) || {}; } catch (e) { }
+  function saveCollapsed() { try { localStorage.setItem(COLKEY, JSON.stringify(collapsed)); } catch (e) { } }
+  function toggleChap(id, focus) {
+    if (collapsed[id]) delete collapsed[id]; else collapsed[id] = 1;
+    saveCollapsed(); refreshList();
+    if (focus) { var b = elList.querySelector('[data-toggle="' + id + '"]'); if (b) b.focus(); }
+  }
+  function foldAll(fold) {
+    collapsed = {}; if (fold) state.chapters.forEach(function (c) { collapsed[c.id] = 1; });
+    saveCollapsed(); refreshList();
+  }
+  function select(loc) {
+    if (loc.k === 'screen' && state.chapters[loc.ci]) delete collapsed[state.chapters[loc.ci].id];
+    sel = loc; refreshAll();
+  }
 
   /* ---------- Liste : couverture, chapitres, écrans ---------- */
   var drag = null;
@@ -627,16 +643,20 @@
       bad[k] = Math.max(bad[k] || 0, x.lvl === 'error' ? 2 : 1);
       (by[k] = by[k] || []).push(x);
     });
-    function flags(k) {
-      if (!bad[k]) return [];
+    // keys : clés d'alertes à regrouper ; full : message complet (avec chapitre et écran) pour un chapitre replié
+    function flags(keys, full) {
+      var list = [], worst = 0;
+      keys.forEach(function (k) { if (bad[k]) { worst = Math.max(worst, bad[k]); list = list.concat(by[k]); } });
+      if (!list.length) return [];
+      var msg = function (x) { return full ? x.m.charAt(0).toUpperCase() + x.m.slice(1) : shortMsg(x.m); };
       return [
-        h('span', { class: 'flag ' + (bad[k] === 2 ? 'err' : 'warn'), 'aria-hidden': 'true' }, '!',
-          h('span', { class: 'tip' }, by[k].map(function (x) { return h('span', { class: 'tl ' + x.lvl, text: shortMsg(x.m) }); }))),
-        h('span', { class: 'sr-only', text: ' – ' + by[k].length + ' alerte' + (by[k].length > 1 ? 's' : '') + ' : ' + by[k].map(function (x) { return shortMsg(x.m); }).join(' ; ') })];
+        h('span', { class: 'flag ' + (worst === 2 ? 'err' : 'warn'), 'aria-hidden': 'true' }, '!',
+          h('span', { class: 'tip' }, list.map(function (x) { return h('span', { class: 'tl ' + x.lvl, text: msg(x) }); }))),
+        h('span', { class: 'sr-only', text: ' – ' + list.length + ' alerte' + (list.length > 1 ? 's' : '') + ' : ' + list.map(msg).join(' ; ') })];
     }
-    function pick(loc, num, label, sub, cls) {
+    function pick(loc, num, label, sub, cls, keys, full) {
       return h('button', { type: 'button', class: 'pick ' + (cls || ''), 'aria-current': isSel(loc) ? 'true' : null, onclick: function () { select(loc); } },
-        h('span', { class: 'num', text: num }), h('span', { class: 'lbl' }, h('strong', { text: label }), h('small', { text: sub })), flags(locKey(loc)));
+        h('span', { class: 'num', text: num }), h('span', { class: 'lbl' }, h('strong', { text: label }), h('small', { text: sub })), flags(keys || [locKey(loc)], full));
     }
     function tb(label, text, fn, dis, danger) { return h('button', { type: 'button', 'aria-label': label, disabled: dis, class: danger ? 'danger' : null, onclick: fn }, text); }
 
@@ -647,11 +667,14 @@
 
     var nCh = state.chapters.length;
     state.chapters.forEach(function (c, ci) {
-      var cl = { k: 'chapter', ci: ci }, nS = c.screens.length;
+      var cl = { k: 'chapter', ci: ci }, nS = c.screens.length, isCol = !!collapsed[c.id];
       nScreens += nS;
+      var keys = ['c' + ci];
+      if (isCol) for (var q = 0; q < nS; q++) keys.push('c' + ci + 's' + q);
       var hd = h('div', { class: 'chap-h' + (isSel(cl) ? ' cur' : ''), draggable: 'true' },
-        pick(cl, String(ci + 1), plain(c.title) || 'Chapitre sans titre', 'Chapitre · ' + nS + ' écran' + (nS > 1 ? 's' : '') + (+c.readingTime > 0 ? ' · ' + c.readingTime + ' min' : ''), 'chap-pick'),
+        pick(cl, String(ci + 1), plain(c.title) || 'Chapitre sans titre', 'Chapitre · ' + nS + ' écran' + (nS > 1 ? 's' : '') + (+c.readingTime > 0 ? ' · ' + c.readingTime + ' min' : ''), 'chap-pick', keys, isCol),
         h('span', { class: 'tools' },
+          h('button', { type: 'button', class: 'fold', 'data-toggle': c.id, 'aria-expanded': String(!isCol), 'aria-label': (isCol ? 'Déplier' : 'Réduire') + ' le chapitre ' + (ci + 1), title: isCol ? 'Déplier le chapitre' : 'Réduire le chapitre', onclick: function () { toggleChap(c.id, true); } }, isCol ? '▸ Déplier' : '▾ Réduire'),
           tb('Monter le chapitre ' + (ci + 1), '↑', function () { moveChapterTo(ci, ci - 1); }, ci === 0),
           tb('Descendre le chapitre ' + (ci + 1), '↓', function () { moveChapterTo(ci, ci + 2); }, ci === nCh - 1),
           tb('Dupliquer le chapitre ' + (ci + 1), '⧉', function () { dupChapter(ci); }),
@@ -678,7 +701,7 @@
       var dz = h('li', { class: 'dz' + (nS ? '' : ' empty'), text: nS ? '' : 'Aucun écran : glisses-en un ici ou utilise « Ajouter un écran ».' });
       onDrop(dz, function (d) { return d.kind === 'screen'; }, function (d) { moveScreenTo(d.ci, d.si, ci, nS); });
       ol.append(dz);
-      elList.append(h('section', { class: 'chap' + (sel.ci === ci ? ' open' : ''), 'aria-label': 'Chapitre ' + (ci + 1) }, hd, ol));
+      elList.append(h('section', { class: 'chap' + (isCol ? ' collapsed' : ''), 'aria-label': 'Chapitre ' + (ci + 1) }, hd, isCol ? '' : ol));
     });
     if (nCh) {
       var end = h('div', { class: 'dz-chap', 'aria-hidden': 'true' });
@@ -743,6 +766,7 @@
     else if (sel.k === 'chapter') { ci = sel.ci; si = state.chapters[ci].screens.length; }
     else { ci = 0; si = state.chapters[0].screens.length; }
     state.chapters[ci].screens.splice(si, 0, mk(type));
+    delete collapsed[state.chapters[ci].id];
     sel = { k: 'screen', ci: ci, si: si }; refreshAll(); save();
   }
   function addChapter() {
@@ -762,6 +786,8 @@
   })();
   $('#btn-add').addEventListener('click', function () { dlgAdd.showModal(); });
   $('#btn-add-chapter').addEventListener('click', addChapter);
+  $('#btn-fold').addEventListener('click', function () { foldAll(true); });
+  $('#btn-unfold').addEventListener('click', function () { foldAll(false); });
 
   /* ---------- Construction du HTML de la fiche (aperçu et export) ---------- */
   function displayName() {

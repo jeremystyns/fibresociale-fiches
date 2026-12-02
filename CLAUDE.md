@@ -59,13 +59,15 @@ L'outil sera publié avec GitHub Pages. Les rédacteurs l'ouvrent par une simple
 - **Structure** : une **couverture** (obligatoire, toujours en premier), un **écran « Chapitres de la fiche métier »** (obligatoire, juste après), puis des **chapitres** qui contiennent chacun des écrans. Les personnes circulent librement entre les chapitres, dans l'ordre de leur choix.
 - **Cellule du haut** (visible seulement dans un chapitre) : à gauche le bouton « Retour au menu de la fiche » (renvoie à l'écran des chapitres), à droite le compteur « 3 / 6 » (dans le chapitre) et le **menu sandwich**, qui ne liste que les écrans du chapitre en cours. Ni menu sandwich ni cellule du haut sur la couverture et sur l'écran des chapitres.
 - **Bandeau de titre** : juste sous la cellule du haut, avant la barre de progression, toujours visible, fond bleu du thème, texte blanc, titre de la fiche. Tous les écrans l'ont sauf la couverture (le titre y est déjà en grand). Le nom de la fiche n'apparaît plus dans la cellule du haut.
-- Navigation : bouton « Continuer », flèches gauche et droite, glissement du doigt, touches fléchées. Dans un chapitre, le dernier écran propose « Retour au menu de la fiche » ; « Précédent » au premier écran ramène au menu des chapitres.
+- Navigation : bouton « Continuer », flèches gauche et droite, glissement du doigt, touches fléchées. Dans un chapitre, le dernier écran propose un bouton court « Terminer » (retour au menu de la fiche) ; « Précédent » au premier écran ramène au menu des chapitres.
 - Mise en page adaptative : sur ordinateur, média à gauche et texte à droite ; sur mobile, média en haut et texte en dessous.
 - **Repli accessibilité** : si le contenu d'un écran dépasse (texte agrandi à 200 %, petit écran), l'écran défile en interne. Le contenu ne doit jamais être coupé.
 
 ## Chapitres (éditeur)
 
 - Bouton « Ajouter un chapitre » sous « Ajouter un écran ». Un chapitre est un encadré distinct (bandeau bleu) dans lequel on ajoute ou glisse des écrans ; déplacer ou dupliquer ou supprimer un chapitre déplace, duplique ou supprime tout son contenu. Les flèches ↑ ↓ des écrans peuvent aussi les faire passer d'un chapitre à l'autre.
+- Chaque chapitre peut être réduit ou déplié (bouton dans son bandeau, plus « Tout réduire / Tout déplier ») pour alléger la vue ; l'état est mémorisé dans le navigateur et n'entre pas dans la fiche. Un chapitre réduit regroupe les alertes de ses écrans sur son bandeau.
+- Aucune image par défaut : sans image, rien n'est affiché (cartes de chapitres, couverture, écrans).
 - Options d'un chapitre : titre, sous-titre, illustration (décorative), temps de lecture estimé (une suggestion est calculée d'après le texte).
 - La couverture n'est plus dans la liste des écrans à ajouter : elle existe toujours et ne peut être ni supprimée ni déplacée. Un chapitre vide n'apparaît pas dans le menu de la fiche.
 - Format du fichier projet : version 2 (`cover`, `intro`, `chapters[].screens[]`). Les fichiers version 1 (liste plate d'écrans) sont migrés à l'ouverture : la couverture est extraite et les autres écrans vont dans « Chapitre 1 ».

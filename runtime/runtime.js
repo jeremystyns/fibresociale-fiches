@@ -535,7 +535,9 @@
     }
     var pi = prevIdx(), ni = nextIdx();
     prev.hidden = pi < 0; next.hidden = ni < 0;
-    next.textContent = inChap && P.si === chLen(P.ci) - 1 ? 'Retour au menu de la fiche' : 'Continuer →';
+    var last = inChap && P.si === chLen(P.ci) - 1;
+    next.textContent = last ? 'Terminer' : 'Continuer →';
+    if (last) next.setAttribute('aria-label', 'Terminer et retourner au menu de la fiche'); else next.removeAttribute('aria-label');
     if (focus) {
       var h = stage.querySelector('#fs-h');
       if (h) h.focus({ preventScroll: true });
