@@ -15,10 +15,38 @@
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-  function inline(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
+  /* Texte enrichi : le contenu est du HTML limité (gras, italique, barré, surlignage, couleur, lien) saisi dans l'éditeur.
+     Tout est reconstruit ici à partir d'une liste blanche : aucune autre balise ni aucun attribut ne passe. */
+  function san(html) {
+    var t = document.createElement('template');
+    t.innerHTML = String(html == null ? '' : html);
+    function walk(n) {
+      var out = '';
+      for (var c = n.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 3) { out += esc(c.nodeValue); continue; }
+        if (c.nodeType !== 1) continue;
+        var tag = c.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE') continue;
+        var inner = walk(c), m;
+        if (tag === 'B' || tag === 'STRONG') out += '<strong>' + inner + '</strong>';
+        else if (tag === 'I' || tag === 'EM') out += '<em>' + inner + '</em>';
+        else if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL') out += '<s>' + inner + '</s>';
+        else if (tag === 'MARK') out += '<mark>' + inner + '</mark>';
+        else if (tag === 'A') {
+          var hr = safeLink(c.getAttribute('href'));
+          out += hr ? '<a href="' + esc(hr) + '"' + (/^https/i.test(hr) ? ' target="_blank" rel="noopener noreferrer">' + inner + '<span class="sr-only"> (nouvel onglet)</span>' : '>' + inner) + '</a>' : inner;
+        } else if (tag === 'SPAN' && (m = (c.getAttribute('style') || '').match(/(?:^|;)\s*color:\s*(#[0-9a-f]{6})/i))) out += '<span class="tc" style="color:' + m[1] + '">' + inner + '</span>';
+        else out += inner;
+      }
+      return out;
+    }
+    return walk(t.content);
+  }
+  function inline(s) { return san(s); }
   // Titre : *mot* = soulignement jaune façon feutre
-  function title(s) { return esc(s).replace(/\*(.+?)\*/g, '<span class="mark">$1</span>'); }
-  function plain(s) { return String(s || '').replace(/\*+/g, ''); }
+  function title(s) { return san(s); }
+  // Texte brut d'un champ enrichi (libellés de menu, annonces vocales)
+  function plain(s) { var t = document.createElement('template'); t.innerHTML = String(s || ''); return t.content.textContent; }
   function rich(s) {
     var out = [], list = null;
     String(s || '').split(/\r?\n/).forEach(function (l) {
@@ -144,7 +172,7 @@
     cartes: function (s) {
       return head(s) + '<p class="hint">Touche une carte pour la retourner.</p><div class="cards">' + items(s).map(function (c) {
         return '<button type="button" class="card" aria-pressed="false"><span class="card-in">' +
-          '<span class="face front"><span class="ft">' + inline(c.front) + '</span><small>Touche pour voir</small></span>' +
+          '<span class="face front"><span class="ft">' + esc(c.front) + '</span><small>Touche pour voir</small></span>' +
           '<span class="face back" aria-hidden="true">' + inline(c.back) + '</span></span></button>';
       }).join('') + '</div>';
     },
@@ -326,7 +354,7 @@
         chosen.classList.add(good ? 'ok' : 'ko');
         if (!good) opts[+s.correct || 0].classList.add('ok');
         fb.className = 'feedback ' + (good ? 'ok' : 'ko');
-        fb.textContent = (good ? 'Bien vu ! ' : 'Pas tout à fait. La bonne réponse est : « ' + (s.answers[+s.correct || 0] || '') + ' ». ') + (s.explanation || '');
+        fb.innerHTML = esc(good ? 'Bien vu ! ' : 'Pas tout à fait. La bonne réponse est : « ' + (s.answers[+s.correct || 0] || '') + ' ». ') + san(s.explanation || '');
       });
     },
     carrousel: function (el, s) {
@@ -377,8 +405,8 @@
         if (i >= n) return finish(announce);
         res.hidden = true; btns.hidden = false; help.hidden = false; stack.hidden = false;
         nEl.textContent = 'Carte ' + (i + 1) + ' sur ' + n;
-        stack.innerHTML = '<div class="sw-card sw-back" aria-hidden="true"></div><div class="sw-card" id="sw-card"><span class="sw-tag yes" aria-hidden="true">✓</span><span class="sw-tag no" aria-hidden="true">✕</span><p>' + inline(cards[i].text) + '</p></div>';
-        if (announce) live.textContent = 'Carte ' + (i + 1) + ' sur ' + n + ' : ' + plain(cards[i].text);
+        stack.innerHTML = '<div class="sw-card sw-back" aria-hidden="true"></div><div class="sw-card" id="sw-card"><span class="sw-tag yes" aria-hidden="true">✓</span><span class="sw-tag no" aria-hidden="true">✕</span><p>' + esc(cards[i].text) + '</p></div>';
+        if (announce) live.textContent = 'Carte ' + (i + 1) + ' sur ' + n + ' : ' + cards[i].text;
         bind(stack.querySelector('#sw-card'));
       }
       function finish(announce) {
@@ -386,7 +414,7 @@
         stack.hidden = true; btns.hidden = true; help.hidden = true; nEl.textContent = 'Tri terminé';
         res.hidden = false;
         res.innerHTML = '<h3 tabindex="-1" id="sw-rt">' + (y ? 'Tu as gardé ' + y + ' carte' + (y > 1 ? 's' : '') + ' sur ' + n : 'Tu n’as gardé aucune carte') + '</h3>' +
-          (y ? '<ul class="kept" aria-label="Cartes gardées">' + kept.map(function (c) { return '<li><span aria-hidden="true">✓</span>' + inline(c.text) + '</li>'; }).join('') + '</ul>' : '') +
+          (y ? '<ul class="kept" aria-label="Cartes gardées">' + kept.map(function (c) { return '<li><span aria-hidden="true">✓</span>' + esc(c.text) + '</li>'; }).join('') + '</ul>' : '') +
           '<div class="feedback ' + (ok ? 'ok' : 'reo') + '"><strong>' + (ok ? 'Ce métier pourrait te correspondre' : 'Et si tu explorais d’autres pistes ?') + '</strong>' + rich(ok ? s.resultYes : s.resultNo) + '</div>' +
           '<button type="button" class="btn sec" id="sw-redo">Recommencer le tri</button>';
         res.querySelector('#sw-redo').addEventListener('click', function () { m.ans = []; draw(true); el.querySelector('#sw-yes').focus({ preventScroll: true }); });

@@ -162,3 +162,29 @@ select:focus{border-color:var(--blue)}
 .frame-info .fi-h:focus-visible{outline-offset:1px}
 .frame-info .fi-h{width:5.2em;padding:3px 6px;border:2px solid var(--line);border-radius:8px;background:#fff;font-weight:700;color:var(--ink)}
 .frame-info .fi-h:focus{border-color:var(--blue)}
+
+/* Zones de texte mises en forme */
+.rt{width:100%;min-height:42px;padding:8px 10px;border:2px solid var(--line);border-radius:9px;background:#fff;line-height:1.5;overflow-wrap:anywhere;cursor:text}
+.rt.multi{min-height:calc(var(--rows,3) * 1.5em + 20px)}
+.rt:focus{outline:none;border-color:var(--blue)}
+.rt:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.rt a{color:var(--blue);text-decoration:underline}
+.rt [style*="background-color: rgb"]{background:rgba(255,181,45,.38)!important;border-radius:3px}
+.rt div{min-height:1.5em}
+.rthint{margin:0 0 14px!important;padding:8px 12px;border-radius:10px;background:var(--lav);color:var(--ink)}
+.rt-bar{position:fixed;z-index:200;background:var(--ink);color:#fff;border-radius:12px;padding:5px;box-shadow:0 6px 24px rgba(32,27,76,.4)}
+.rt-bar[hidden],.rt-pop[hidden]{display:none}
+.rt-bar .row1{display:flex;gap:2px}
+.rt-bar .rtb{min-width:34px;min-height:34px;padding:2px 10px;border:0;border-radius:8px;background:none;color:#fff;font-size:.85rem;cursor:pointer}
+.rt-bar .rtb:hover{background:rgba(255,255,255,.18)}
+.rt-bar .rtb[aria-pressed="true"]{background:#fff;color:var(--ink)}
+.rt-bar .rtb:focus-visible,.rt-bar .sw:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.rt-bar .ico-mark{border-bottom:3px solid #ffb52d;padding-bottom:1px}
+.rt-bar .ico-col{border-bottom:3px solid #8f86ff;padding-bottom:1px}
+.rt-pop{padding:6px 4px 3px}
+.rt-pop .pc{display:flex;gap:6px;flex-wrap:wrap;max-width:260px}
+.rt-pop .sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff;padding:0;cursor:pointer;color:var(--ink);background:#fff;font-weight:700}
+.rt-pop .pl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:330px}
+.rt-pop .pl input{flex:1 1 150px;min-width:140px;padding:6px 8px;border-radius:8px;border:2px solid #fff;color:var(--ink)}
+.rt-pop .err{flex:1 1 100%;font-size:.78rem;color:#ffb4aa}
+.rt-pop .pc[hidden],.rt-pop .pl[hidden]{display:none}

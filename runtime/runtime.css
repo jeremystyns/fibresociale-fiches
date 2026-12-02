@@ -81,10 +81,14 @@ strong,b{font-weight:600}
 
 .fs-h{margin:0 0 .5em;font-weight:900;font-size:1.65rem;line-height:1.12;letter-spacing:-.045em;color:var(--blue);outline-offset:6px}
 /* Soulignement d'un mot : fin trait de crayon qui se dessine */
-.fs-h .mark,.chap-t .mark{background:var(--crayon) no-repeat 0 100%/100% .34em;padding:0 .04em .1em;margin:0 -.02em;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:draw .65s .3s var(--ease) backwards}
+mark{background:var(--crayon) no-repeat 0 100%/100% .34em;color:inherit;padding:0 .04em .1em;margin:0 -.02em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.fs-h mark,.chap-t mark{animation:draw .65s .3s var(--ease) backwards}
+/* une couleur choisie ne doit jamais rendre le texte illisible sur un fond plein */
+.turn.r p .tc,.front .tc,.btn .tc,.fs-band .tc,.fs-menu-list .n .tc{color:inherit!important}
+.turn.r a{color:#fff}
 .fs-screen p{margin:0 0 .85em}
 .fs-screen ul{margin:0 0 .85em;padding-left:1.2em}
-.fs-screen a{color:var(--blue);font-weight:600}
+.fs-screen a{color:var(--blue);font-weight:600;text-decoration-color:var(--lav-r);text-underline-offset:3px}
 .kicker{margin:0 0 .6em!important;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
 .lead{font-size:1.1rem;line-height:1.55}
 .hint{color:var(--muted);font-size:.92rem}

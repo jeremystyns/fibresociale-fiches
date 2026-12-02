@@ -1,17 +1,18 @@
 {
   "format": "fibresociale-fiche",
-  "version": 2,
+  "version": 3,
   "meta": {
     "name": "Éducateur·rice de jeunes enfants (exemple)",
     "iframeTitle": "Fiche métier : éducateur·rice de jeunes enfants",
     "heightDesktop": 640,
-    "heightMobile": 640
+    "heightMobile": 640,
+    "rich": true
   },
   "cover": {
     "id": "ex1",
     "type": "cover",
     "kicker": "Fiche métier · Petite enfance",
-    "title": "Éducateur·rice de *jeunes enfants*",
+    "title": "Éducateur·rice de <mark>jeunes enfants</mark>",
     "tagline": "Accompagner les tout-petits dans leur développement, soutenir les parents, travailler en équipe : découvre un métier plus varié qu'on ne le croit.",
     "tag1": "Bac + 3",
     "tag2": "Diplôme d'État",
@@ -23,13 +24,13 @@
   "intro": {
     "id": "intro",
     "type": "intro",
-    "title": "Chapitres de la *fiche métier*",
+    "title": "Chapitres de la <mark>fiche métier</mark>",
     "intro": "Choisis le chapitre qui t'intéresse, dans l'ordre que tu veux."
   },
   "chapters": [
     {
       "id": "chap1",
-      "title": "Découvrir le *métier*",
+      "title": "Découvrir le <mark>métier</mark>",
       "subtitle": "Ce que fait un·e EJE, avec qui et où",
       "image": "",
       "alt": "",
@@ -38,25 +39,24 @@
       "screens": [
         {
           "id": "ex2",
-          "type": "textimage",
-          "title": "Le métier *en bref*",
+          "title": "Le métier <mark>en bref</mark>",
           "text": "L'éducateur ou l'éducatrice de jeunes enfants (EJE) accompagne des enfants, le plus souvent avant 7 ans. Il ou elle crée un cadre où chaque enfant peut jouer, explorer, apprendre à vivre avec les autres et gagner en autonomie.",
           "retenir": "Un EJE ne « garde » pas les enfants : il observe, propose des activités pensées pour leur développement et travaille avec les familles.",
           "image": "",
           "alt": "",
-          "decorative": false
+          "decorative": false,
+          "type": "textimage"
         },
         {
           "id": "ex3",
-          "type": "video",
-          "title": "Rencontre avec une *EJE*",
+          "title": "Rencontre avec une <mark>EJE</mark>",
           "url": "",
-          "transcript": "Vidéo à venir : interview d'une EJE en crèche (tournage prévu). Elle racontera sa journée, ce qu'elle aime et ce qui est difficile dans son métier."
+          "transcript": "Vidéo à venir : interview d'une EJE en crèche (tournage prévu). Elle racontera sa journée, ce qu'elle aime et ce qui est difficile dans son métier.",
+          "type": "video"
         },
         {
           "id": "ex4",
-          "type": "cartes",
-          "title": "Ses *missions*",
+          "title": "Ses <mark>missions</mark>",
           "items": [
             {
               "front": "Accompagner l'enfant",
@@ -70,11 +70,11 @@
               "front": "Construire en équipe",
               "back": "Écrire et faire vivre le projet éducatif, coordonner une équipe, échanger avec des partenaires (PMI, médecins, assistantes sociales)."
             }
-          ]
+          ],
+          "type": "cartes"
         },
         {
           "id": "ex5",
-          "type": "onglets",
           "title": "Où travaille-t-on ?",
           "items": [
             {
@@ -89,13 +89,14 @@
               "name": "Autres lieux",
               "text": "Services de PMI, établissements pour enfants en situation de handicap, ludothèques, lieux d'accueil enfants-parents, relais petite enfance…"
             }
-          ]
+          ],
+          "type": "onglets"
         }
       ]
     },
     {
       "id": "chap2",
-      "title": "Le *quotidien*",
+      "title": "Le <mark>quotidien</mark>",
       "subtitle": "Dans la salle de vie, au fil de la journée",
       "image": "",
       "alt": "",
@@ -104,8 +105,7 @@
       "screens": [
         {
           "id": "ex6",
-          "type": "points",
-          "title": "Dans la *salle de vie*",
+          "title": "Dans la <mark>salle de vie</mark>",
           "intro": "Touche les points pour découvrir comment l'espace est pensé.",
           "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iMzQwIiB2aWV3Qm94PSIwIDAgNjAwIDM0MCI+PHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSIzNDAiIGZpbGw9IiNmYWY2ZjAiLz48cmVjdCB4PSIzMCIgeT0iMzAiIHdpZHRoPSIyMDAiIGhlaWdodD0iMTMwIiByeD0iMTIiIGZpbGw9IiNmM2Q5YzciLz48cmVjdCB4PSIzNzAiIHk9IjMwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjExMCIgcng9IjEyIiBmaWxsPSIjZDdlOGQ5Ii8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMjUwIiByPSI2MiIgZmlsbD0iI2RmZTNmMyIvPjxyZWN0IHg9IjM4MCIgeT0iMjAwIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjEwMCIgcng9IjEyIiBmaWxsPSIjZjZlNmE4Ii8+PGcgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjx0ZXh0IHg9IjEzMCIgeT0iMTAwIiBmaWxsPSIjNmI0YjM2Ij5Db2luIHJlcG9zPC90ZXh0Pjx0ZXh0IHg9IjQ3MCIgeT0iOTIiIGZpbGw9IiMzZTVmNDMiPkNvaW4gbGVjdHVyZTwvdGV4dD48dGV4dCB4PSIxNjAiIHk9IjI0NSIgZm9udC1zaXplPSIyMCIgZmlsbD0iIzNiNDU3MCI+VGFwaXMgZGU8L3RleHQ+PHRleHQgeD0iMTYwIiB5PSIyNjkiIGZvbnQtc2l6ZT0iMjAiIGZpbGw9IiMzYjQ1NzAiPm1vdHJpY2l0w6k8L3RleHQ+PHRleHQgeD0iNDcwIiB5PSIyNTUiIGZvbnQtc2l6ZT0iMjAiIGZpbGw9IiM2YjVhMTIiPlRhYmxlIGQnYWN0aXZpdMOpczwvdGV4dD48L2c+PC9zdmc+",
           "alt": "Schéma d'une salle de vie de crèche avec un coin repos, un coin lecture, un tapis de motricité et une table d'activités.",
@@ -131,12 +131,12 @@
               "y": 63,
               "text": "Pâte à modeler, peinture, transvasements : des activités proposées, jamais imposées."
             }
-          ]
+          ],
+          "type": "points"
         },
         {
           "id": "ex7",
-          "type": "journee",
-          "title": "Une *journée type*",
+          "title": "Une <mark>journée type</mark>",
           "items": [
             {
               "time": "7 h 30",
@@ -158,12 +158,12 @@
               "time": "16 h 30",
               "text": "Goûter, jeux, retrouvailles avec les familles."
             }
-          ]
+          ],
+          "type": "journee"
         },
         {
           "id": "ex8",
-          "type": "moins",
-          "title": "Ce qu'on *dit moins*",
+          "title": "Ce qu'on <mark>dit moins</mark>",
           "intro": "Un métier passionnant, mais pas toujours facile. Mieux vaut le savoir avant de se lancer.",
           "items": [
             {
@@ -178,13 +178,14 @@
               "title": "Les émotions",
               "text": "On accompagne parfois des familles en difficulté. L'analyse de la pratique et l'équipe aident à prendre du recul."
             }
-          ]
+          ],
+          "type": "moins"
         }
       ]
     },
     {
       "id": "chap3",
-      "title": "Et *toi* dans tout ça ?",
+      "title": "Et <mark>toi</mark> dans tout ça ?",
       "subtitle": "Vrai ou faux, qualités, formation",
       "image": "",
       "alt": "",
@@ -193,20 +194,19 @@
       "screens": [
         {
           "id": "ex9",
-          "type": "quiz",
-          "title": "Vrai ou *faux* ?",
+          "title": "Vrai ou <mark>faux</mark> ?",
           "question": "« Un EJE, c’est une nounou avec un diplôme. »",
           "answers": [
             "Vrai",
             "Faux"
           ],
           "correct": 1,
-          "explanation": "L'EJE a un diplôme d'État de niveau bac + 3. Il conçoit un projet éducatif, observe le développement de chaque enfant et accompagne les familles."
+          "explanation": "L'EJE a un diplôme d'État de niveau bac + 3. Il conçoit un projet éducatif, observe le développement de chaque enfant et accompagne les familles.",
+          "type": "quiz"
         },
         {
           "id": "ex12",
-          "type": "swipe",
-          "title": "Ces qualités te *ressemblent-elles* ?",
+          "title": "Ces qualités te <mark>ressemblent-elles</mark> ?",
           "intro": "Fais glisser chaque carte : à gauche si ça te ressemble, à droite sinon.",
           "yes": "Je garde",
           "no": "Je ne garde pas",
@@ -228,19 +228,19 @@
             }
           ],
           "resultYes": "Bonne nouvelle : tu te reconnais dans des qualités importantes pour ce métier. Ce n'est qu'une indication, mais cela vaut la peine de continuer la fiche pour voir si le quotidien te plairait aussi.",
-          "resultNo": "Aucune de ces qualités ne t'a parlé : ce métier n'est peut-être pas fait pour toi, et c'est utile de le savoir. Tu peux explorer la fiche d'un autre métier du travail social. Et s'il t'attire quand même, tente ta chance : une qualité peut s'acquérir avec la formation et l'expérience."
+          "resultNo": "Aucune de ces qualités ne t'a parlé : ce métier n'est peut-être pas fait pour toi, et c'est utile de le savoir. Tu peux explorer la fiche d'un autre métier du travail social. Et s'il t'attire quand même, tente ta chance : une qualité peut s'acquérir avec la formation et l'expérience.",
+          "type": "swipe"
         },
         {
           "id": "ex10",
-          "type": "etoi",
-          "title": "Et *toi* ?",
+          "title": "Et <mark>toi</mark> ?",
           "question": "Qu'est-ce qui t'attire le plus dans ce métier ?",
-          "pistes": "Jouer et créer avec les enfants\nSoutenir des parents\nTravailler en équipe\nObserver et comprendre comment on grandit"
+          "pistes": "Jouer et créer avec les enfants\nSoutenir des parents\nTravailler en équipe\nObserver et comprendre comment on grandit",
+          "type": "etoi"
         },
         {
           "id": "ex11",
-          "type": "plus",
-          "title": "Pour aller *plus loin*",
+          "title": "Pour aller <mark>plus loin</mark>",
           "intro": "",
           "items": [
             {
@@ -261,7 +261,8 @@
               "label": "",
               "url": ""
             }
-          ]
+          ],
+          "type": "plus"
         }
       ]
     }
