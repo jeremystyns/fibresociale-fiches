@@ -1,228 +1,267 @@
 {
   "format": "fibresociale-fiche",
-  "version": 1,
+  "version": 2,
   "meta": {
     "name": "Éducateur·rice de jeunes enfants (exemple)",
     "iframeTitle": "Fiche métier : éducateur·rice de jeunes enfants",
     "heightDesktop": 640,
     "heightMobile": 640
   },
-  "screens": [
+  "cover": {
+    "id": "ex1",
+    "type": "cover",
+    "kicker": "Fiche métier · Petite enfance",
+    "title": "Éducateur·rice de *jeunes enfants*",
+    "tagline": "Accompagner les tout-petits dans leur développement, soutenir les parents, travailler en équipe : découvre un métier plus varié qu'on ne le croit.",
+    "tag1": "Bac + 3",
+    "tag2": "Diplôme d'État",
+    "tag3": "Enfants de 0 à 7 ans",
+    "image": "",
+    "alt": "",
+    "decorative": false
+  },
+  "intro": {
+    "id": "intro",
+    "type": "intro",
+    "title": "Chapitres de la *fiche métier*",
+    "intro": "Choisis le chapitre qui t'intéresse, dans l'ordre que tu veux."
+  },
+  "chapters": [
     {
-      "id": "ex1",
-      "type": "cover",
-      "kicker": "Fiche métier · Petite enfance",
-      "title": "Éducateur·rice de *jeunes enfants*",
-      "tagline": "Accompagner les tout-petits dans leur développement, soutenir les parents, travailler en équipe : découvre un métier plus varié qu'on ne le croit.",
-      "tag1": "Bac + 3",
-      "tag2": "Diplôme d'État",
-      "tag3": "Enfants de 0 à 7 ans",
-      "image": "",
+      "id": "chap1",
+      "title": "Découvrir le *métier*",
+      "subtitle": "Ce que fait un·e EJE, avec qui et où",
+      "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMTYwIiB2aWV3Qm94PSIwIDAgMjQwIDE2MCI+PHJlY3Qgd2lkdGg9IjI0MCIgaGVpZ2h0PSIxNjAiIGZpbGw9IiNlYWU3ZmYiLz48Y2lyY2xlIGN4PSI4NSIgY3k9Ijg1IiByPSI0NiIgZmlsbD0iIzM0MjVmZiIvPjxyZWN0IHg9IjEyMCIgeT0iNTUiIHdpZHRoPSI4NiIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjZmZiNTJkIi8+PC9zdmc+",
       "alt": "",
-      "decorative": false
+      "decorative": true,
+      "readingTime": 4,
+      "screens": [
+        {
+          "id": "ex2",
+          "type": "textimage",
+          "title": "Le métier *en bref*",
+          "text": "L'éducateur ou l'éducatrice de jeunes enfants (EJE) accompagne des enfants, le plus souvent avant 7 ans. Il ou elle crée un cadre où chaque enfant peut jouer, explorer, apprendre à vivre avec les autres et gagner en autonomie.",
+          "retenir": "Un EJE ne « garde » pas les enfants : il observe, propose des activités pensées pour leur développement et travaille avec les familles.",
+          "image": "",
+          "alt": "",
+          "decorative": false
+        },
+        {
+          "id": "ex3",
+          "type": "video",
+          "title": "Rencontre avec une *EJE*",
+          "url": "",
+          "transcript": "Vidéo à venir : interview d'une EJE en crèche (tournage prévu). Elle racontera sa journée, ce qu'elle aime et ce qui est difficile dans son métier."
+        },
+        {
+          "id": "ex4",
+          "type": "cartes",
+          "title": "Ses *missions*",
+          "items": [
+            {
+              "front": "Accompagner l'enfant",
+              "back": "Observer chaque enfant, proposer des jeux adaptés à son âge, l'aider à devenir autonome (manger, s'habiller, dire ses émotions)."
+            },
+            {
+              "front": "Travailler avec les familles",
+              "back": "Accueillir les parents chaque jour, échanger sur la journée de l'enfant, les écouter et les soutenir, sans juger."
+            },
+            {
+              "front": "Construire en équipe",
+              "back": "Écrire et faire vivre le projet éducatif, coordonner une équipe, échanger avec des partenaires (PMI, médecins, assistantes sociales)."
+            }
+          ]
+        },
+        {
+          "id": "ex5",
+          "type": "onglets",
+          "title": "Où travaille-t-on ?",
+          "items": [
+            {
+              "name": "Crèche",
+              "text": "C'est le lieu le plus courant : crèches municipales, associatives, d'entreprise, multi-accueils. Avec de l'expérience, on peut en prendre la direction."
+            },
+            {
+              "name": "Protection de l'enfance",
+              "text": "Pouponnières, foyers de l'enfance, services d'accueil d'urgence : on accompagne des enfants séparés de leur famille, avec un fort travail d'équipe."
+            },
+            {
+              "name": "Autres lieux",
+              "text": "Services de PMI, établissements pour enfants en situation de handicap, ludothèques, lieux d'accueil enfants-parents, relais petite enfance…"
+            }
+          ]
+        }
+      ]
     },
     {
-      "id": "ex2",
-      "type": "textimage",
-      "title": "Le métier *en bref*",
-      "text": "L'éducateur ou l'éducatrice de jeunes enfants (EJE) accompagne des enfants, le plus souvent avant 7 ans. Il ou elle crée un cadre où chaque enfant peut jouer, explorer, apprendre à vivre avec les autres et gagner en autonomie.",
-      "retenir": "Un EJE ne « garde » pas les enfants : il observe, propose des activités pensées pour leur développement et travaille avec les familles.",
-      "image": "",
+      "id": "chap2",
+      "title": "Le *quotidien*",
+      "subtitle": "Dans la salle de vie, au fil de la journée",
+      "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMTYwIiB2aWV3Qm94PSIwIDAgMjQwIDE2MCI+PHJlY3Qgd2lkdGg9IjI0MCIgaGVpZ2h0PSIxNjAiIGZpbGw9IiNmZmYyZDEiLz48Y2lyY2xlIGN4PSI4NSIgY3k9Ijg1IiByPSI0NiIgZmlsbD0iI2ZmOTE0ZCIvPjxyZWN0IHg9IjEyMCIgeT0iNTUiIHdpZHRoPSI4NiIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjZmZiNTJkIi8+PC9zdmc+",
       "alt": "",
-      "decorative": false
-    },
-    {
-      "id": "ex3",
-      "type": "video",
-      "title": "Rencontre avec une *EJE*",
-      "url": "",
-      "transcript": "Vidéo à venir : interview d'une EJE en crèche (tournage prévu). Elle racontera sa journée, ce qu'elle aime et ce qui est difficile dans son métier."
-    },
-    {
-      "id": "ex4",
-      "type": "cartes",
-      "title": "Ses *missions*",
-      "items": [
+      "decorative": true,
+      "readingTime": 4,
+      "screens": [
         {
-          "front": "Accompagner l'enfant",
-          "back": "Observer chaque enfant, proposer des jeux adaptés à son âge, l'aider à devenir autonome (manger, s'habiller, dire ses émotions)."
+          "id": "ex6",
+          "type": "points",
+          "title": "Dans la *salle de vie*",
+          "intro": "Touche les points pour découvrir comment l'espace est pensé.",
+          "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iMzQwIiB2aWV3Qm94PSIwIDAgNjAwIDM0MCI+PHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSIzNDAiIGZpbGw9IiNmYWY2ZjAiLz48cmVjdCB4PSIzMCIgeT0iMzAiIHdpZHRoPSIyMDAiIGhlaWdodD0iMTMwIiByeD0iMTIiIGZpbGw9IiNmM2Q5YzciLz48cmVjdCB4PSIzNzAiIHk9IjMwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjExMCIgcng9IjEyIiBmaWxsPSIjZDdlOGQ5Ii8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMjUwIiByPSI2MiIgZmlsbD0iI2RmZTNmMyIvPjxyZWN0IHg9IjM4MCIgeT0iMjAwIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjEwMCIgcng9IjEyIiBmaWxsPSIjZjZlNmE4Ii8+PGcgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjx0ZXh0IHg9IjEzMCIgeT0iMTAwIiBmaWxsPSIjNmI0YjM2Ij5Db2luIHJlcG9zPC90ZXh0Pjx0ZXh0IHg9IjQ3MCIgeT0iOTIiIGZpbGw9IiMzZTVmNDMiPkNvaW4gbGVjdHVyZTwvdGV4dD48dGV4dCB4PSIxNjAiIHk9IjI0NSIgZm9udC1zaXplPSIyMCIgZmlsbD0iIzNiNDU3MCI+VGFwaXMgZGU8L3RleHQ+PHRleHQgeD0iMTYwIiB5PSIyNjkiIGZvbnQtc2l6ZT0iMjAiIGZpbGw9IiMzYjQ1NzAiPm1vdHJpY2l0w6k8L3RleHQ+PHRleHQgeD0iNDcwIiB5PSIyNTUiIGZvbnQtc2l6ZT0iMjAiIGZpbGw9IiM2YjVhMTIiPlRhYmxlIGQnYWN0aXZpdMOpczwvdGV4dD48L2c+PC9zdmc+",
+          "alt": "Schéma d'une salle de vie de crèche avec un coin repos, un coin lecture, un tapis de motricité et une table d'activités.",
+          "decorative": false,
+          "points": [
+            {
+              "x": 36,
+              "y": 13,
+              "text": "Un coin calme où l'enfant peut se poser quand il en a besoin, sans attendre l'heure de la sieste."
+            },
+            {
+              "x": 92,
+              "y": 13,
+              "text": "Les livres sont à hauteur d'enfant : il choisit lui-même, ce qui développe son autonomie et le langage."
+            },
+            {
+              "x": 34,
+              "y": 59,
+              "text": "Ramper, grimper, rouler : l'EJE aménage l'espace pour que chaque enfant explore à son rythme, en sécurité."
+            },
+            {
+              "x": 91,
+              "y": 63,
+              "text": "Pâte à modeler, peinture, transvasements : des activités proposées, jamais imposées."
+            }
+          ]
         },
         {
-          "front": "Travailler avec les familles",
-          "back": "Accueillir les parents chaque jour, échanger sur la journée de l'enfant, les écouter et les soutenir, sans juger."
+          "id": "ex7",
+          "type": "journee",
+          "title": "Une *journée type*",
+          "items": [
+            {
+              "time": "7 h 30",
+              "text": "Accueil des enfants et échanges avec les parents."
+            },
+            {
+              "time": "9 h 30",
+              "text": "Jeu libre et activités en petits groupes."
+            },
+            {
+              "time": "11 h 30",
+              "text": "Repas, à son rythme pour chaque enfant."
+            },
+            {
+              "time": "13 h",
+              "text": "Sieste, rangement, réunion d’équipe, écrits."
+            },
+            {
+              "time": "16 h 30",
+              "text": "Goûter, jeux, retrouvailles avec les familles."
+            }
+          ]
         },
         {
-          "front": "Construire en équipe",
-          "back": "Écrire et faire vivre le projet éducatif, coordonner une équipe, échanger avec des partenaires (PMI, médecins, assistantes sociales)."
+          "id": "ex8",
+          "type": "moins",
+          "title": "Ce qu'on *dit moins*",
+          "intro": "Un métier passionnant, mais pas toujours facile. Mieux vaut le savoir avant de se lancer.",
+          "items": [
+            {
+              "title": "La fatigue physique",
+              "text": "On est souvent au sol, on porte les enfants, on reste debout longtemps. Il faut prendre soin de son dos."
+            },
+            {
+              "title": "Le bruit et la vigilance",
+              "text": "Un groupe d'enfants, c'est vivant et parfois bruyant. Il faut rester attentif à chacun toute la journée."
+            },
+            {
+              "title": "Les émotions",
+              "text": "On accompagne parfois des familles en difficulté. L'analyse de la pratique et l'équipe aident à prendre du recul."
+            }
+          ]
         }
       ]
     },
     {
-      "id": "ex5",
-      "type": "onglets",
-      "title": "Où travaille-t-on ?",
-      "items": [
+      "id": "chap3",
+      "title": "Et *toi* dans tout ça ?",
+      "subtitle": "Vrai ou faux, qualités, formation",
+      "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMTYwIiB2aWV3Qm94PSIwIDAgMjQwIDE2MCI+PHJlY3Qgd2lkdGg9IjI0MCIgaGVpZ2h0PSIxNjAiIGZpbGw9IiNmZmViZGYiLz48Y2lyY2xlIGN4PSI4NSIgY3k9Ijg1IiByPSI0NiIgZmlsbD0iIzM0MjVmZiIvPjxyZWN0IHg9IjEyMCIgeT0iNTUiIHdpZHRoPSI4NiIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjZmZiNTJkIi8+PC9zdmc+",
+      "alt": "",
+      "decorative": true,
+      "readingTime": 5,
+      "screens": [
         {
-          "name": "Crèche",
-          "text": "C'est le lieu le plus courant : crèches municipales, associatives, d'entreprise, multi-accueils. Avec de l'expérience, on peut en prendre la direction."
+          "id": "ex9",
+          "type": "quiz",
+          "title": "Vrai ou *faux* ?",
+          "question": "« Un EJE, c’est une nounou avec un diplôme. »",
+          "answers": [
+            "Vrai",
+            "Faux"
+          ],
+          "correct": 1,
+          "explanation": "L'EJE a un diplôme d'État de niveau bac + 3. Il conçoit un projet éducatif, observe le développement de chaque enfant et accompagne les familles."
         },
         {
-          "name": "Protection de l'enfance",
-          "text": "Pouponnières, foyers de l'enfance, services d'accueil d'urgence : on accompagne des enfants séparés de leur famille, avec un fort travail d'équipe."
+          "id": "ex12",
+          "type": "swipe",
+          "title": "Ces qualités te *ressemblent-elles* ?",
+          "intro": "Fais glisser chaque carte : à gauche si ça te ressemble, à droite sinon.",
+          "yes": "Je garde",
+          "no": "Je ne garde pas",
+          "items": [
+            {
+              "text": "J'ai de la patience"
+            },
+            {
+              "text": "Je remarque les petits détails"
+            },
+            {
+              "text": "J'aime inventer des jeux"
+            },
+            {
+              "text": "Je sais écouter sans juger"
+            },
+            {
+              "text": "J'aime travailler en équipe"
+            }
+          ],
+          "resultYes": "Bonne nouvelle : tu te reconnais dans des qualités importantes pour ce métier. Ce n'est qu'une indication, mais cela vaut la peine de continuer la fiche pour voir si le quotidien te plairait aussi.",
+          "resultNo": "Aucune de ces qualités ne t'a parlé : ce métier n'est peut-être pas fait pour toi, et c'est utile de le savoir. Tu peux explorer la fiche d'un autre métier du travail social. Et s'il t'attire quand même, tente ta chance : une qualité peut s'acquérir avec la formation et l'expérience."
         },
         {
-          "name": "Autres lieux",
-          "text": "Services de PMI, établissements pour enfants en situation de handicap, ludothèques, lieux d'accueil enfants-parents, relais petite enfance…"
-        }
-      ]
-    },
-    {
-      "id": "ex6",
-      "type": "points",
-      "title": "Dans la *salle de vie*",
-      "intro": "Touche les points pour découvrir comment l'espace est pensé.",
-      "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iMzQwIiB2aWV3Qm94PSIwIDAgNjAwIDM0MCI+PHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSIzNDAiIGZpbGw9IiNmYWY2ZjAiLz48cmVjdCB4PSIzMCIgeT0iMzAiIHdpZHRoPSIyMDAiIGhlaWdodD0iMTMwIiByeD0iMTIiIGZpbGw9IiNmM2Q5YzciLz48cmVjdCB4PSIzNzAiIHk9IjMwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjExMCIgcng9IjEyIiBmaWxsPSIjZDdlOGQ5Ii8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMjUwIiByPSI2MiIgZmlsbD0iI2RmZTNmMyIvPjxyZWN0IHg9IjM4MCIgeT0iMjAwIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjEwMCIgcng9IjEyIiBmaWxsPSIjZjZlNmE4Ii8+PGcgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjx0ZXh0IHg9IjEzMCIgeT0iMTAwIiBmaWxsPSIjNmI0YjM2Ij5Db2luIHJlcG9zPC90ZXh0Pjx0ZXh0IHg9IjQ3MCIgeT0iOTIiIGZpbGw9IiMzZTVmNDMiPkNvaW4gbGVjdHVyZTwvdGV4dD48dGV4dCB4PSIxNjAiIHk9IjI0NSIgZm9udC1zaXplPSIyMCIgZmlsbD0iIzNiNDU3MCI+VGFwaXMgZGU8L3RleHQ+PHRleHQgeD0iMTYwIiB5PSIyNjkiIGZvbnQtc2l6ZT0iMjAiIGZpbGw9IiMzYjQ1NzAiPm1vdHJpY2l0w6k8L3RleHQ+PHRleHQgeD0iNDcwIiB5PSIyNTUiIGZvbnQtc2l6ZT0iMjAiIGZpbGw9IiM2YjVhMTIiPlRhYmxlIGQnYWN0aXZpdMOpczwvdGV4dD48L2c+PC9zdmc+",
-      "alt": "Schéma d'une salle de vie de crèche avec un coin repos, un coin lecture, un tapis de motricité et une table d'activités.",
-      "decorative": false,
-      "points": [
-        {
-          "x": 36,
-          "y": 13,
-          "text": "Un coin calme où l'enfant peut se poser quand il en a besoin, sans attendre l'heure de la sieste."
+          "id": "ex10",
+          "type": "etoi",
+          "title": "Et *toi* ?",
+          "question": "Qu'est-ce qui t'attire le plus dans ce métier ?",
+          "pistes": "Jouer et créer avec les enfants\nSoutenir des parents\nTravailler en équipe\nObserver et comprendre comment on grandit"
         },
         {
-          "x": 92,
-          "y": 13,
-          "text": "Les livres sont à hauteur d'enfant : il choisit lui-même, ce qui développe son autonomie et le langage."
-        },
-        {
-          "x": 34,
-          "y": 59,
-          "text": "Ramper, grimper, rouler : l'EJE aménage l'espace pour que chaque enfant explore à son rythme, en sécurité."
-        },
-        {
-          "x": 91,
-          "y": 63,
-          "text": "Pâte à modeler, peinture, transvasements : des activités proposées, jamais imposées."
-        }
-      ]
-    },
-    {
-      "id": "ex7",
-      "type": "journee",
-      "title": "Une *journée type*",
-      "items": [
-        {
-          "time": "7 h 30",
-          "text": "Accueil des enfants et échanges avec les parents."
-        },
-        {
-          "time": "9 h 30",
-          "text": "Jeu libre et activités en petits groupes."
-        },
-        {
-          "time": "11 h 30",
-          "text": "Repas, à son rythme pour chaque enfant."
-        },
-        {
-          "time": "13 h",
-          "text": "Sieste, rangement, réunion d’équipe, écrits."
-        },
-        {
-          "time": "16 h 30",
-          "text": "Goûter, jeux, retrouvailles avec les familles."
-        }
-      ]
-    },
-    {
-      "id": "ex8",
-      "type": "moins",
-      "title": "Ce qu'on *dit moins*",
-      "intro": "Un métier passionnant, mais pas toujours facile. Mieux vaut le savoir avant de se lancer.",
-      "items": [
-        {
-          "title": "La fatigue physique",
-          "text": "On est souvent au sol, on porte les enfants, on reste debout longtemps. Il faut prendre soin de son dos."
-        },
-        {
-          "title": "Le bruit et la vigilance",
-          "text": "Un groupe d'enfants, c'est vivant et parfois bruyant. Il faut rester attentif à chacun toute la journée."
-        },
-        {
-          "title": "Les émotions",
-          "text": "On accompagne parfois des familles en difficulté. L'analyse de la pratique et l'équipe aident à prendre du recul."
-        }
-      ]
-    },
-    {
-      "id": "ex9",
-      "type": "quiz",
-      "title": "Vrai ou *faux* ?",
-      "question": "« Un EJE, c’est une nounou avec un diplôme. »",
-      "answers": [
-        "Vrai",
-        "Faux"
-      ],
-      "correct": 1,
-      "explanation": "L'EJE a un diplôme d'État de niveau bac + 3. Il conçoit un projet éducatif, observe le développement de chaque enfant et accompagne les familles."
-    },
-    {
-      "id": "ex12",
-      "type": "swipe",
-      "title": "Ces qualités te *ressemblent-elles* ?",
-      "intro": "Fais glisser chaque carte : à gauche si ça te ressemble, à droite sinon.",
-      "yes": "Je garde",
-      "no": "Je ne garde pas",
-      "items": [
-        {
-          "text": "J'ai de la patience"
-        },
-        {
-          "text": "Je remarque les petits détails"
-        },
-        {
-          "text": "J'aime inventer des jeux"
-        },
-        {
-          "text": "Je sais écouter sans juger"
-        },
-        {
-          "text": "J'aime travailler en équipe"
-        }
-      ],
-      "resultYes": "Bonne nouvelle : tu te reconnais dans des qualités importantes pour ce métier. Ce n'est qu'une indication, mais cela vaut la peine de continuer la fiche pour voir si le quotidien te plairait aussi.",
-      "resultNo": "Aucune de ces qualités ne t'a parlé : ce métier n'est peut-être pas fait pour toi, et c'est utile de le savoir. Tu peux explorer la fiche d'un autre métier du travail social. Et s'il t'attire quand même, tente ta chance : une qualité peut s'acquérir avec la formation et l'expérience."
-    },
-    {
-      "id": "ex10",
-      "type": "etoi",
-      "title": "Et *toi* ?",
-      "question": "Qu'est-ce qui t'attire le plus dans ce métier ?",
-      "pistes": "Jouer et créer avec les enfants\nSoutenir des parents\nTravailler en équipe\nObserver et comprendre comment on grandit"
-    },
-    {
-      "id": "ex11",
-      "type": "plus",
-      "title": "Pour aller *plus loin*",
-      "intro": "",
-      "items": [
-        {
-          "title": "La formation",
-          "text": "Diplôme d'État d'éducateur de jeunes enfants, préparé en 3 ans dans un établissement de formation en travail social (par exemple le CRFPE à Lille).",
-          "label": "",
-          "url": ""
-        },
-        {
-          "title": "Parcoursup",
-          "text": "Après le bac, l'inscription se fait via Parcoursup. Il existe aussi l'apprentissage, la formation continue et la VAE.",
-          "label": "Voir Parcoursup",
-          "url": "https://www.parcoursup.gouv.fr"
-        },
-        {
-          "title": "Rencontrer des pros",
-          "text": "Viens échanger avec des étudiants et des professionnels lors d'un atelier ou d'une immersion Fibre Sociale.",
-          "label": "",
-          "url": ""
+          "id": "ex11",
+          "type": "plus",
+          "title": "Pour aller *plus loin*",
+          "intro": "",
+          "items": [
+            {
+              "title": "La formation",
+              "text": "Diplôme d'État d'éducateur de jeunes enfants, préparé en 3 ans dans un établissement de formation en travail social (par exemple le CRFPE à Lille).",
+              "label": "",
+              "url": ""
+            },
+            {
+              "title": "Parcoursup",
+              "text": "Après le bac, l'inscription se fait via Parcoursup. Il existe aussi l'apprentissage, la formation continue et la VAE.",
+              "label": "Voir Parcoursup",
+              "url": "https://www.parcoursup.gouv.fr"
+            },
+            {
+              "title": "Rencontrer des pros",
+              "text": "Viens échanger avec des étudiants et des professionnels lors d'un atelier ou d'une immersion Fibre Sociale.",
+              "label": "",
+              "url": ""
+            }
+          ]
         }
       ]
     }

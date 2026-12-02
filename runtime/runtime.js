@@ -8,7 +8,7 @@
     onglets: 'Onglets', journee: 'Frise chronologique', points: 'Image à points',
     citation: 'Citation', puces: 'Liste à puces', carrousel: 'Carrousel d’images', dialogue: 'Dialogue',
     quiz: 'Vrai ou faux', qcm: 'Questionnaire', coche: 'Liste à cocher', swipe: 'Cartes à trier',
-    moins: 'Accordéon', etoi: 'Pistes de réflexion', plus: 'Pour aller plus loin'
+    moins: 'Accordéon', menu: 'Chapitres de la fiche métier', etoi: 'Pistes de réflexion', plus: 'Pour aller plus loin'
   };
 
   /* ---------- Utilitaires ---------- */
@@ -78,9 +78,21 @@
 
   var data;
   try { data = JSON.parse(dataEl.textContent); } catch (e) { root.textContent = 'Fiche illisible.'; return; }
-  var screens = data.screens || [];
   var meta = data.meta || {};
-  var cur = Math.min(Math.max(parseInt(window.FS_START, 10) || 0, 0), Math.max(screens.length - 1, 0));
+  var chapters = Array.isArray(data.chapters) ? data.chapters : [];
+  var coverScr = Object.assign({ type: 'cover', id: 'cover' }, data.cover || {});
+  var menuScr = Object.assign({ type: 'menu', id: 'menu' }, data.intro || {});
+  if (!String(menuScr.title || '').trim()) menuScr.title = 'Chapitres de la *fiche métier*';
+  // Pages : couverture, écran des chapitres, puis les écrans de chaque chapitre
+  var pages = [{ t: 'cover', s: coverScr }, { t: 'menu', s: menuScr }], first = [];
+  chapters.forEach(function (c, ci) {
+    var sc = Array.isArray(c.screens) ? c.screens : [];
+    first[ci] = sc.length ? pages.length : -1;
+    sc.forEach(function (x, si) { pages.push({ t: 'screen', s: x, ci: ci, si: si }); });
+  });
+  var total = pages.length;
+  var ficheName = meta.name || String(coverScr.title || '').replace(/\*+/g, '');
+  var cur = Math.min(Math.max(parseInt(window.FS_START, 10) || 0, 0), total - 1);
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- Rendu des écrans ---------- */
@@ -215,6 +227,20 @@
     },
     qcm: function (s) {
       return head(s) + (s.intro ? rich(s.intro) : '') + '<div class="qcm" id="qcm"></div>';
+    },
+    menu: function (s) {
+      var k = 0;
+      return head(s) + (s.intro ? rich(s.intro) : '') + '<ol class="chaps">' + chapters.map(function (c, ci) {
+        var n = (c.screens || []).length;
+        if (!n) return '';
+        k++;
+        var src = safeImg(c.image), time = +c.readingTime > 0 ? '⏱ ' + (+c.readingTime) + ' min · ' : '';
+        return '<li><button type="button" class="chap" data-c="' + ci + '">' +
+          (src ? '<span class="chap-img"><img src="' + esc(src) + '" alt="" loading="lazy"></span>' : '') +
+          '<span class="chap-txt"><span class="chap-n">Chapitre ' + k + '</span><span class="chap-t">' + title(c.title) + '</span>' +
+          (c.subtitle ? '<span class="chap-s">' + esc(c.subtitle) + '</span>' : '') +
+          '<span class="chap-m">' + time + n + ' écran' + (n > 1 ? 's' : '') + '</span></span></button></li>';
+      }).join('') + '</ol>';
     },
     plus: function (s) {
       return head(s) + (s.intro ? rich(s.intro) : '') + '<div class="more">' + items(s).map(function (c) {
@@ -434,6 +460,11 @@
       }
       draw(false);
     },
+    menu: function (el) {
+      el.querySelectorAll('.chap').forEach(function (b) {
+        b.addEventListener('click', function () { go(first[+b.dataset.c], true); });
+      });
+    },
     moins: function (el) {
       el.querySelectorAll('.acc-btn').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -445,56 +476,86 @@
     }
   };
 
-  /* ---------- Cadre : barre, menu, navigation ---------- */
-  var total = screens.length;
+  /* ---------- Cadre : barre, bandeau, menu du chapitre, navigation ---------- */
   root.innerHTML =
-    '<header class="fs-top"><div class="fs-name">' + esc(meta.name || '') + '</div><span class="fs-count" id="fs-count" aria-hidden="true"></span>' +
-    '<button type="button" class="fs-menu-btn" id="fs-menu-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="fs-menu" aria-label="Menu : liste des écrans"><i></i><i></i><i></i></button></header>' +
-    '<div class="fs-bar" aria-hidden="true"><span id="fs-prog"></span></div>' +
+    '<header class="fs-top" id="fs-top" hidden><button type="button" class="fs-back" id="fs-back"><span aria-hidden="true">←</span> Retour au menu de la fiche</button><span class="fs-count" id="fs-count" aria-hidden="true"></span>' +
+    '<button type="button" class="fs-menu-btn" id="fs-menu-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="fs-menu" aria-label="Menu : écrans du chapitre"><i></i><i></i><i></i></button></header>' +
+    '<div class="fs-band" id="fs-band" hidden>' + esc(ficheName) + '</div>' +
+    '<div class="fs-bar" id="fs-barwrap" aria-hidden="true" hidden><span id="fs-prog"></span></div>' +
     '<main class="fs-stage" id="fs-stage" tabindex="0" aria-label="Contenu de la fiche"></main>' +
     '<nav class="fs-nav" aria-label="Navigation entre les écrans"><button type="button" class="btn sec" id="fs-prev">← Précédent</button><button type="button" class="btn" id="fs-next">Continuer →</button></nav>' +
     '<div class="sr-only" id="fs-live" aria-live="polite" role="status"></div>' +
     '<div class="fs-menu" id="fs-menu" role="dialog" aria-modal="true" aria-labelledby="fs-menu-t" hidden><div class="fs-menu-panel">' +
-    '<div class="fs-menu-head"><h2 id="fs-menu-t">Tous les écrans</h2><button type="button" class="fs-close" id="fs-close" aria-label="Fermer le menu">×</button></div>' +
-    '<ul class="fs-menu-list" id="fs-menu-list">' + screens.map(function (s, i) {
-      return '<li><button type="button" data-i="' + i + '"><span class="n" aria-hidden="true">' + (i + 1) + '</span><span>' + esc(plain(s.title) || LABELS[s.type] || 'Écran ' + (i + 1)) + '</span></button></li>';
-    }).join('') + '</ul></div></div>';
+    '<div class="fs-menu-head"><h2 id="fs-menu-t">Écrans du chapitre</h2><button type="button" class="fs-close" id="fs-close" aria-label="Fermer le menu">×</button></div>' +
+    '<ul class="fs-menu-list" id="fs-menu-list"></ul></div></div>';
 
   var stage = root.querySelector('#fs-stage'), prev = root.querySelector('#fs-prev'), next = root.querySelector('#fs-next');
-  var menu = root.querySelector('#fs-menu'), menuBtn = root.querySelector('#fs-menu-btn');
-  var live = root.querySelector('#fs-live');
-  var outside = [root.querySelector('.fs-top'), root.querySelector('.fs-bar'), stage, root.querySelector('.fs-nav')];
+  var menu = root.querySelector('#fs-menu'), menuBtn = root.querySelector('#fs-menu-btn'), top = root.querySelector('#fs-top');
+  var band = root.querySelector('#fs-band'), barwrap = root.querySelector('#fs-barwrap'), live = root.querySelector('#fs-live');
+  var outside = [top, band, barwrap, stage, root.querySelector('.fs-nav')];
+
+  function chLen(ci) { return (chapters[ci].screens || []).length; }
+  // Écrans voisins : on circule dans le chapitre ; au bout, retour au menu de la fiche
+  function nextIdx() {
+    var P = pages[cur];
+    if (P.t === 'cover') return 1;
+    if (P.t === 'menu') return -1;
+    return P.si < chLen(P.ci) - 1 ? cur + 1 : 1;
+  }
+  function prevIdx() {
+    var P = pages[cur];
+    if (P.t === 'cover') return -1;
+    if (P.t === 'menu') return 0;
+    return P.si > 0 ? cur - 1 : 1;
+  }
+  function buildMenuList(ci) {
+    var c = chapters[ci];
+    root.querySelector('#fs-menu-t').textContent = plain(c.title) || 'Écrans du chapitre';
+    root.querySelector('#fs-menu-list').innerHTML = (c.screens || []).map(function (x, si) {
+      return '<li><button type="button" data-i="' + (first[ci] + si) + '"><span class="n" aria-hidden="true">' + (si + 1) + '</span><span>' + esc(plain(x.title) || LABELS[x.type] || 'Écran ' + (si + 1)) + '</span></button></li>';
+    }).join('');
+  }
 
   function render(dir, focus) {
-    var s = screens[cur];
-    if (!s) { stage.innerHTML = '<div class="fs-screen"><p>Cette fiche est vide.</p></div>'; return; }
-    var cls = 'fs-screen type-' + s.type + (!reduce && dir ? ' enter-' + dir : '');
-    stage.innerHTML = '<section class="' + cls + '" aria-labelledby="fs-h">' + (R[s.type] ? R[s.type](s) : '') + '</section>';
+    var P = pages[cur], s = P.s, type = P.t === 'screen' ? s.type : P.t, inChap = P.t === 'screen';
+    var cls = 'fs-screen type-' + type + (!reduce && dir ? ' enter-' + dir : '');
+    stage.innerHTML = '<section class="' + cls + '" aria-labelledby="fs-h">' + (R[type] ? R[type](s) : '') + '</section>';
     var sec = stage.firstChild;
-    if (I[s.type]) I[s.type](sec, s);
+    if (I[type]) I[type](sec, s);
     stage.scrollTo(0, 0);
-    root.querySelector('#fs-count').textContent = (cur + 1) + ' / ' + total;
-    root.querySelector('#fs-prog').style.width = ((cur + 1) / total * 100) + '%';
-    prev.disabled = cur === 0;
-    next.textContent = cur === total - 1 ? 'Revenir au début' : 'Continuer →';
-    root.querySelectorAll('#fs-menu-list button').forEach(function (b) {
-      if (+b.dataset.i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
-    });
+    top.hidden = !inChap; barwrap.hidden = !inChap; band.hidden = P.t === 'cover' || !ficheName;
+    if (inChap) {
+      var n = chLen(P.ci);
+      root.querySelector('#fs-count').textContent = (P.si + 1) + ' / ' + n;
+      root.querySelector('#fs-prog').style.width = ((P.si + 1) / n * 100) + '%';
+      buildMenuList(P.ci);
+      root.querySelectorAll('#fs-menu-list button').forEach(function (b) {
+        if (+b.dataset.i === cur) b.setAttribute('aria-current', 'true');
+      });
+    }
+    var pi = prevIdx(), ni = nextIdx();
+    prev.hidden = pi < 0; next.hidden = ni < 0;
+    next.textContent = inChap && P.si === chLen(P.ci) - 1 ? 'Retour au menu de la fiche' : 'Continuer →';
     if (focus) {
       var h = stage.querySelector('#fs-h');
       if (h) h.focus({ preventScroll: true });
+      var msg = P.t === 'cover' ? 'Couverture : ' + plain(s.title) : P.t === 'menu' ? 'Menu de la fiche : ' + plain(s.title) :
+        'Écran ' + (P.si + 1) + ' sur ' + chLen(P.ci) + ' du chapitre « ' + plain(chapters[P.ci].title) + ' » : ' + (plain(s.title) || LABELS[s.type]);
       live.textContent = '';
-      setTimeout(function () { live.textContent = 'Écran ' + (cur + 1) + ' sur ' + total + ' : ' + plain(s.title); }, 50);
+      setTimeout(function () { live.textContent = msg; }, 50);
     }
   }
   function go(n, focus) {
-    if (n < 0 || n >= total || n === cur) return;
+    if (n == null || n < 0 || n >= total || n === cur) return;
     var dir = n > cur ? 'next' : 'prev';
     cur = n; render(dir, focus !== false);
   }
+  function goNext() { go(nextIdx()); }
+  function goPrev() { go(prevIdx()); }
 
-  prev.addEventListener('click', function () { go(cur - 1); });
-  next.addEventListener('click', function () { cur === total - 1 ? go(0) : go(cur + 1); });
+  prev.addEventListener('click', goPrev);
+  next.addEventListener('click', goNext);
+  root.querySelector('#fs-back').addEventListener('click', function () { go(1); });
 
   document.addEventListener('keydown', function (e) {
     if (!menu.hidden) {
@@ -504,7 +565,7 @@
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     if (e.target.closest && e.target.closest('input,select,textarea,[role=tablist],.carousel,.swipe')) return;
-    go(cur + (e.key === 'ArrowRight' ? 1 : -1));
+    if (e.key === 'ArrowRight') goNext(); else goPrev();
   });
 
   var sx = 0, sy = 0, swipe = true;
@@ -515,7 +576,7 @@
   stage.addEventListener('touchend', function (e) {
     if (!swipe) return;
     var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) go(cur + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) { if (dx < 0) goNext(); else goPrev(); }
   }, { passive: true });
 
   function openMenu() {

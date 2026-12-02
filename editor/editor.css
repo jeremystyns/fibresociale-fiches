@@ -40,10 +40,10 @@ textarea{resize:vertical}
 @media (max-width:1180px){.grid{grid-template-columns:260px minmax(0,1fr)}.prev{grid-column:1/-1;position:static}}
 @media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.list{position:static}}
 
-.screens{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.screens li{position:relative;min-width:0;display:flex;flex-direction:column;gap:2px;border:2px solid var(--line);border-radius:12px;padding:4px;background:#fff}
-.screens li.cur{border-color:var(--blue);background:var(--lav)}
-.screens li.over{border-style:dashed;border-color:var(--blue)}
+.chap-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chap-list li{position:relative;min-width:0;display:flex;flex-direction:column;gap:2px;border:2px solid var(--line);border-radius:12px;padding:4px;background:#fff}
+.chap-list li.cur{border-color:var(--blue);background:var(--lav)}
+.chap-list li.over{border-style:dashed;border-color:var(--blue)}
 .pick{min-width:0;display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:4px 6px;border-radius:8px;min-height:44px}
 .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center}
 .lbl{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -51,10 +51,10 @@ textarea{resize:vertical}
 .lbl small{color:var(--muted);font-size:.75rem}
 .flag{flex:none;width:22px;height:22px;border-radius:50%;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center}
 .flag.err{background:var(--err);color:#fff}.flag.warn{background:var(--orange);color:var(--ink)}
-.screens .tools{display:flex;gap:2px;justify-content:flex-end}
-.screens .tools button{min-width:36px;min-height:32px;border:0;background:none;border-radius:8px;font-size:.95rem}
-.screens .tools button:hover:not([disabled]){background:#fff}
-.screens .tools button[disabled]{opacity:.3;cursor:default}
+.chap-list .tools{display:flex;gap:2px;justify-content:flex-end}
+.chap-list .tools button{min-width:36px;min-height:32px;border:0;background:none;border-radius:8px;font-size:.95rem}
+.chap-list .tools button:hover:not([disabled]){background:#fff}
+.chap-list .tools button[disabled]{opacity:.3;cursor:default}
 
 .form h2{font-size:1.3rem;font-weight:900;letter-spacing:-.03em;color:var(--blue);margin-bottom:2px}
 .form>.help{margin-bottom:14px}
@@ -122,3 +122,31 @@ select:focus{border-color:var(--blue)}
 .tip .tl+.tl{margin-top:5px}
 .tip .tl::before{content:"";position:absolute;left:0;top:.4em;width:8px;height:8px;border-radius:50%;background:var(--orange)}
 .tip .tl.error::before{background:#ff6b5e}
+
+/* Plan de la fiche : couverture, chapitres, écrans */
+.count{font-size:.8rem}
+.addbtns{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.addbtns .btn{width:100%}
+.tree{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.tree>*{min-width:0}
+.fixed{border:2px solid var(--line);border-radius:12px;padding:4px;background:#fff;position:relative}
+.fixed.cur{border-color:var(--blue);background:var(--lav)}
+.chap{border:2px solid var(--blue);border-radius:16px;background:#f3f1ff;padding:0 0 8px}
+.chap-h{display:flex;align-items:center;gap:2px;background:var(--blue);color:#fff;border-radius:13px 13px 0 0;padding:4px 4px 4px 6px;cursor:grab}
+.chap-h.cur{background:var(--ink)}
+.chap-h .pick{flex:1;min-width:0;color:#fff;padding:2px 4px}
+.chap-h .pick .num{background:#fff;color:var(--blue);border-radius:8px}
+.chap-h .lbl small{color:#dcd7ff}
+.chap-h :focus-visible{outline-color:#fff}
+.chap-h .tools{display:flex;flex:none}
+.chap-h .tools button{min-width:30px;min-height:32px;border:0;background:none;color:#fff;border-radius:8px;font-size:.9rem}
+.chap-h .tools button:hover:not([disabled]){background:rgba(255,255,255,.22)}
+.chap-h .tools button[disabled]{opacity:.35;cursor:default}
+.chap-list{margin:8px 8px 0!important;grid-template-columns:minmax(0,1fr)}
+.dz{min-height:10px;border-radius:8px;font-size:.78rem;color:var(--muted);text-align:center;list-style:none}
+.dz.empty{padding:10px;border:2px dashed var(--line);background:#fff}
+.dz.over,.chap-h.over,.dz-chap.over{outline:3px dashed var(--orange);outline-offset:1px}
+.dz-chap{height:14px;border-radius:8px}
+.chap-h{flex-wrap:wrap}
+.chap-h .pick{flex:1 1 100%}
+.chap-h .tools{width:100%;justify-content:flex-end}

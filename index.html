@@ -28,9 +28,12 @@
 
 <div class="grid">
   <nav class="col list" aria-label="Écrans de la fiche">
-    <div class="col-head"><h2>Écrans <span id="count" class="muted"></span></h2>
-      <button type="button" class="btn small" id="btn-add">+ Ajouter un écran</button></div>
-    <ol id="screens" class="screens"></ol>
+    <div class="col-head"><h2>Plan de la fiche</h2><span id="count" class="muted count"></span></div>
+    <div class="addbtns">
+      <button type="button" class="btn small" id="btn-add">+ Ajouter un écran</button>
+      <button type="button" class="btn sec small" id="btn-add-chapter">+ Ajouter un chapitre</button>
+    </div>
+    <div id="screens" class="tree"></div>
   </nav>
   <main class="col formcol"><div id="form" class="form"></div></main>
   <section class="col prev" aria-labelledby="prev-h">

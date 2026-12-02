@@ -42,7 +42,7 @@
   var imageField = { type: 'image', label: 'Image' };
   var T = {
     cover: {
-      label: 'Couverture', desc: 'Le premier écran : le nom du métier, une accroche et trois étiquettes.',
+      label: 'Couverture', desc: 'Le premier écran, obligatoire dans chaque fiche : le nom du métier, une accroche et trois étiquettes. C’est le seul écran sans bandeau de titre.',
       blank: function () { return { kicker: 'Fiche métier', title: '', tagline: '', tag1: '', tag2: '', tag3: '', image: '', alt: '', decorative: false }; },
       fields: [
         { k: 'kicker', label: 'Rubrique (petit texte au-dessus du titre)', type: 'text', help: 'Exemple : Fiche métier · Petite enfance' },
@@ -265,29 +265,66 @@
         }]
     }
   };
-  var ORDER = ['cover', 'textimage', 'puces', 'citation', 'video', 'carrousel', 'cartes', 'onglets', 'journee', 'points', 'dialogue', 'moins', 'quiz', 'qcm', 'coche', 'swipe', 'etoi', 'plus'];
+  T.intro = {
+    label: 'Chapitres de la fiche', desc: 'Écran obligatoire, placé juste après la couverture : il présente les chapitres sous forme de cartes. Les personnes les lisent dans l’ordre de leur choix.',
+    blank: function () { return { title: 'Chapitres de la *fiche métier*', intro: '' }; },
+    fields: [
+      { k: 'title', label: 'Titre de l’écran', type: 'text', help: TITLE_HELP },
+      { k: 'intro', label: 'Phrase d’introduction (facultatif)', type: 'text', help: 'Exemple : Choisis le chapitre qui t’intéresse, dans l’ordre que tu veux.' }]
+  };
+  T.chapter = {
+    label: 'Chapitre', desc: 'Un chapitre regroupe plusieurs écrans. Pour le déplacer avec tout son contenu, glisse son bandeau bleu ou utilise ses flèches.',
+    blank: function () { return { title: '', subtitle: '', image: '', alt: '', decorative: true, readingTime: '' }; },
+    fields: [
+      { k: 'title', label: 'Titre du chapitre', type: 'text', help: TITLE_HELP },
+      { k: 'subtitle', label: 'Sous-titre (facultatif)', type: 'text' },
+      { type: 'image', label: 'Illustration (facultatif)', deco: true },
+      { k: 'readingTime', type: 'reading', label: 'Temps de lecture estimé (en minutes)' }]
+  };
+  var ORDER = ['textimage', 'puces', 'citation', 'video', 'carrousel', 'cartes', 'onglets', 'journee', 'points', 'dialogue', 'moins', 'quiz', 'qcm', 'coche', 'swipe', 'etoi', 'plus'];
 
   /* ---------- État ---------- */
-  var state, sel = 0, mode = 'mobile', placingStatus = '';
+  // Fiche = couverture (obligatoire) + écran des chapitres (obligatoire) + chapitres contenant des écrans
+  var state, sel = { k: 'cover' }, mode = 'mobile';
+  function mk(type) { return Object.assign({ id: uid(), type: type }, T[type].blank()); }
+  function newChapter(title, screens) { return Object.assign({ id: uid() }, T.chapter.blank(), { title: title || '', screens: screens || [] }); }
   function newState() {
     return {
-      format: 'fibresociale-fiche', version: 1,
+      format: 'fibresociale-fiche', version: 2,
       meta: { name: '', iframeTitle: '', heightDesktop: 640, heightMobile: 640 },
-      screens: [mk('cover'), mk('textimage'), mk('moins')]
+      cover: mk('cover'), intro: mk('intro'),
+      chapters: [newChapter('Chapitre 1', [mk('textimage')])]
     };
   }
-  function mk(type) { return Object.assign({ id: uid(), type: type }, T[type].blank()); }
-  function normalize(s) {
+  var NOT_SCREEN = { cover: 1, intro: 1, chapter: 1 };
+  function normScreen(x) {
+    if (!x || !T[x.type] || NOT_SCREEN[x.type]) return null;
+    return Object.assign({ id: uid() }, T[x.type].blank(), x);
+  }
+  function normalize(src) {
     var n = newState(), skipped = 0;
-    n.meta = Object.assign(n.meta, s && s.meta || {});
+    src = src || {};
+    n.meta = Object.assign(n.meta, src.meta || {});
     n.meta.heightDesktop = +n.meta.heightDesktop || 640;
     n.meta.heightMobile = +n.meta.heightMobile || 640;
-    n.screens = [];
-    ((s && s.screens) || []).forEach(function (x) {
-      if (!x || !T[x.type]) { skipped++; return; }
-      var o = Object.assign({ id: uid() }, T[x.type].blank(), x);
-      n.screens.push(o);
-    });
+    if (!Array.isArray(src.chapters) && Array.isArray(src.screens)) {
+      // Ancien format (liste plate d'écrans) : la couverture est extraite, le reste va dans un chapitre
+      var cover = null, ch = newChapter('Chapitre 1', []);
+      src.screens.forEach(function (x) {
+        if (x && x.type === 'cover' && !cover) { cover = x; return; }
+        var o = normScreen(x); if (o) ch.screens.push(o); else skipped++;
+      });
+      n.cover = Object.assign(n.cover, cover || {}, { type: 'cover' });
+      n.chapters = ch.screens.length ? [ch] : [];
+    } else {
+      n.cover = Object.assign(n.cover, src.cover || {}, { type: 'cover' });
+      n.intro = Object.assign(n.intro, src.intro || {}, { type: 'intro' });
+      n.chapters = (src.chapters || []).map(function (c) {
+        var o = Object.assign(newChapter(), c);
+        o.screens = (c.screens || []).map(function (x) { var y = normScreen(x); if (!y) skipped++; return y; }).filter(Boolean);
+        return o;
+      });
+    }
     n.skipped = skipped;
     return n;
   }
@@ -339,6 +376,7 @@
   }
 
   function fImage(f, obj) {
+    if (f.deco) obj.decorative = true;
     var id = 'f' + (++fid), wrap = h('fieldset', { class: 'fld img' });
     wrap.append(h('legend', { text: f.label }));
     var thumb = h('div', { class: 'thumb' });
@@ -374,8 +412,9 @@
         h('label', { class: 'btn sec small', for: id + 'f', tabindex: 0, onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } } }, 'Ou intégrer une petite image'), file,
         obj.image ? h('button', { type: 'button', class: 'btn sec small', onclick: function () { obj.image = ''; url.value = ''; changed(); redrawFormKeepFocus(); } }, 'Retirer l’image') : ''),
       note,
-      h('div', { class: 'fld' }, h('label', { for: altId, text: 'Texte alternatif (décris l’image pour les personnes qui ne la voient pas)' }), alt),
-      h('div', { class: 'chk' }, dec, h('label', { for: id + 'd', text: 'Image purement décorative (pas de texte alternatif nécessaire)' })));
+      f.deco ? h('p', { class: 'help', text: 'Cette illustration est purement décorative : le titre du chapitre suffit pour les lecteurs d’écran.' }) :
+        h('div', { class: 'fld' }, h('label', { for: altId, text: 'Texte alternatif (décris l’image pour les personnes qui ne la voient pas)' }), alt),
+      f.deco ? '' : h('div', { class: 'chk' }, dec, h('label', { for: id + 'd', text: 'Image purement décorative (pas de texte alternatif nécessaire)' })));
     return wrap;
   }
   // Réduit les photos intégrées pour garder un fichier léger
@@ -486,6 +525,19 @@
     return wrap;
   }
 
+  function estimateMinutes(c) {
+    var w = 0; (c.screens || []).forEach(function (x) { w += screenWords(x); });
+    return Math.max(1, Math.round(w / 120 + (c.screens || []).length * 0.3));
+  }
+  function fReading(f, obj) {
+    var id = 'f' + (++fid), inp = h('input', { id: id, type: 'number', min: 0, max: 180, step: 1, 'aria-describedby': id + 'h' }), est = estimateMinutes(obj);
+    inp.value = obj.readingTime === '' || obj.readingTime == null ? '' : obj.readingTime;
+    inp.addEventListener('input', function () { obj.readingTime = inp.value === '' ? '' : Math.max(0, +inp.value); changed(); });
+    return h('div', { class: 'fld' }, h('label', { for: id, text: f.label }),
+      h('p', { class: 'help', id: id + 'h', text: 'Suggestion d’après le contenu actuel : environ ' + est + ' min. Laisse vide pour ne rien afficher.' }), inp,
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn sec small', onclick: function () { obj.readingTime = est; inp.value = est; changed(); } }, 'Utiliser la suggestion (' + est + ' min)')));
+  }
+
   function fSelect(f, obj) {
     var id = 'f' + (++fid), sel = h('select', { id: id });
     f.options.forEach(function (o) { sel.append(h('option', { value: o[0], text: o[1] })); });
@@ -502,6 +554,7 @@
       if (f.type === 'text' || f.type === 'textarea') el = fText(f, obj);
       else if (f.type === 'image') el = fImage(f, obj);
       else if (f.type === 'select') el = fSelect(f, obj);
+      else if (f.type === 'reading') el = fReading(f, obj);
       else if (f.type === 'list') el = fList(f, obj);
       else if (f.type === 'answers') el = fAnswers(f, obj);
       else if (f.type === 'points') el = fPoints(f, obj);
@@ -509,96 +562,216 @@
     });
   }
 
-  /* ---------- Formulaire de l'écran sélectionné ---------- */
+  /* ---------- Sélection ---------- */
+  function isSel(l) { return sel.k === l.k && (l.ci == null || sel.ci === l.ci) && (l.si == null || sel.si === l.si); }
+  function getSel() {
+    if (sel.k === 'cover') return state.cover;
+    if (sel.k === 'intro') return state.intro;
+    var c = state.chapters[sel.ci];
+    if (!c) return null;
+    return sel.k === 'chapter' ? c : c.screens[sel.si] || null;
+  }
+  function locKey(l) { return l.k === 'screen' ? 'c' + l.ci + 's' + l.si : l.k === 'chapter' ? 'c' + l.ci : l.k; }
+  // Position dans la fiche exportée : 0 couverture, 1 chapitres, puis les écrans chapitre par chapitre
+  function pageOf(l) {
+    if (l.k === 'cover') return 0;
+    if (l.k !== 'screen') return 1;
+    var n = 2; for (var i = 0; i < l.ci; i++) n += state.chapters[i].screens.length;
+    return n + l.si;
+  }
+
+  /* ---------- Formulaire de l'élément sélectionné ---------- */
   function renderForm() {
+    if (!getSel()) sel = { k: 'cover' };
     elForm.innerHTML = '';
-    var s = state.screens[sel];
-    if (!s) { elForm.append(h('p', { class: 'empty', text: 'Aucun écran. Utilise « Ajouter un écran » pour commencer.' })); return; }
-    var d = T[s.type];
-    curScreen = s;
-    elForm.append(h('h2', { id: 'form-h', tabindex: -1, text: 'Écran ' + (sel + 1) + ' · ' + d.label }), h('p', { class: 'help', text: d.desc }));
-    buildFields(d.fields, s, elForm);
+    var o = getSel(), d, head;
+    if (sel.k === 'cover') { d = T.cover; head = 'Couverture'; }
+    else if (sel.k === 'intro') { d = T.intro; head = 'Écran des chapitres'; }
+    else if (sel.k === 'chapter') { d = T.chapter; head = 'Chapitre ' + (sel.ci + 1); }
+    else { d = T[o.type]; head = 'Chapitre ' + (sel.ci + 1) + ' · écran ' + (sel.si + 1) + ' · ' + d.label; }
+    curScreen = o;
+    elForm.append(h('h2', { id: 'form-h', tabindex: -1, text: head }), h('p', { class: 'help', text: d.desc }));
+    buildFields(d.fields, o, elForm);
   }
   function redrawFormKeepFocus() {
     var y = window.scrollY, id = document.activeElement && document.activeElement.id;
     renderForm(); window.scrollTo(0, y);
     if (id) { var e = document.getElementById(id); if (e) e.focus(); }
   }
+  function refreshAll() { renderForm(); refreshList(); refreshPreview(); }
+  function select(loc) { sel = loc; refreshAll(); }
 
-  /* ---------- Liste des écrans ---------- */
-  var dragFrom = -1;
+  /* ---------- Liste : couverture, chapitres, écrans ---------- */
+  var drag = null;
   function screenLabel(s) { return plain(s.title) || (s.type === 'citation' && s.author) || T[s.type].label; }
-  // Message sans le préfixe « Écran 3 (Vidéo) : » pour les infobulles
+  // Message sans le préfixe « Chapitre 2, écran 3 (Vidéo) : » pour les infobulles
   function shortMsg(m) {
-    var t = String(m).replace(/^Écran \d+ \([^)]*\) : /, '');
+    var t = String(m).replace(/^.*? : /, '');
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
+  function onDrop(el, accept, fn) {
+    el.addEventListener('dragover', function (e) { if (drag && accept(drag)) { e.preventDefault(); el.classList.add('over'); } });
+    el.addEventListener('dragleave', function () { el.classList.remove('over'); });
+    el.addEventListener('drop', function (e) {
+      el.classList.remove('over');
+      if (!drag || !accept(drag)) return;
+      e.preventDefault(); e.stopPropagation();
+      var d = drag; drag = null; fn(d);
+    });
+  }
   function refreshList() {
-    var issues = check(), bad = {}, by = {};
+    var issues = check(), bad = {}, by = {}, nScreens = 0;
     issues.forEach(function (x) {
-      if (x.i == null || x.lvl === 'info') return;
-      bad[x.i] = Math.max(bad[x.i] || 0, x.lvl === 'error' ? 2 : 1);
-      (by[x.i] = by[x.i] || []).push(x);
+      if (!x.loc || x.lvl === 'info') return;
+      var k = locKey(x.loc);
+      bad[k] = Math.max(bad[k] || 0, x.lvl === 'error' ? 2 : 1);
+      (by[k] = by[k] || []).push(x);
     });
+    function flags(k) {
+      if (!bad[k]) return [];
+      return [
+        h('span', { class: 'flag ' + (bad[k] === 2 ? 'err' : 'warn'), 'aria-hidden': 'true' }, '!',
+          h('span', { class: 'tip' }, by[k].map(function (x) { return h('span', { class: 'tl ' + x.lvl, text: shortMsg(x.m) }); }))),
+        h('span', { class: 'sr-only', text: ' – ' + by[k].length + ' alerte' + (by[k].length > 1 ? 's' : '') + ' : ' + by[k].map(function (x) { return shortMsg(x.m); }).join(' ; ') })];
+    }
+    function pick(loc, num, label, sub, cls) {
+      return h('button', { type: 'button', class: 'pick ' + (cls || ''), 'aria-current': isSel(loc) ? 'true' : null, onclick: function () { select(loc); } },
+        h('span', { class: 'num', text: num }), h('span', { class: 'lbl' }, h('strong', { text: label }), h('small', { text: sub })), flags(locKey(loc)));
+    }
+    function tb(label, text, fn, dis, danger) { return h('button', { type: 'button', 'aria-label': label, disabled: dis, class: danger ? 'danger' : null, onclick: fn }, text); }
+
     elList.innerHTML = '';
-    state.screens.forEach(function (s, i) {
-      var li = h('li', { class: i === sel ? 'cur' : '', draggable: 'true' });
-      var main = h('button', { type: 'button', class: 'pick', 'aria-current': i === sel ? 'true' : null, onclick: function () { select(i); } },
-        h('span', { class: 'num', text: String(i + 1) }),
-        h('span', { class: 'lbl' }, h('strong', { text: screenLabel(s) }), h('small', { text: T[s.type].label })),
-        bad[i] ? h('span', { class: 'flag ' + (bad[i] === 2 ? 'err' : 'warn'), 'aria-hidden': 'true' }, '!',
-          h('span', { class: 'tip' }, by[i].map(function (x) { return h('span', { class: 'tl ' + x.lvl, text: shortMsg(x.m) }); }))) : '',
-        bad[i] ? h('span', { class: 'sr-only', text: ' – ' + by[i].length + ' alerte' + (by[i].length > 1 ? 's' : '') + ' : ' + by[i].map(function (x) { return shortMsg(x.m); }).join(' ; ') }) : '');
-      var tools = h('span', { class: 'tools' },
-        h('button', { type: 'button', 'aria-label': 'Monter l’écran ' + (i + 1), disabled: i === 0, onclick: function () { moveScreen(i, i - 1); } }, '↑'),
-        h('button', { type: 'button', 'aria-label': 'Descendre l’écran ' + (i + 1), disabled: i === state.screens.length - 1, onclick: function () { moveScreen(i, i + 1); } }, '↓'),
-        h('button', { type: 'button', 'aria-label': 'Dupliquer l’écran ' + (i + 1), onclick: function () { dup(i); } }, '⧉'),
-        h('button', { type: 'button', 'aria-label': 'Supprimer l’écran ' + (i + 1), class: 'danger', onclick: function () { del(i); } }, '🗑'));
-      li.addEventListener('dragstart', function (e) { dragFrom = i; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(i)); } catch (x) { } });
-      li.addEventListener('dragover', function (e) { e.preventDefault(); li.classList.add('over'); });
-      li.addEventListener('dragleave', function () { li.classList.remove('over'); });
-      li.addEventListener('drop', function (e) { e.preventDefault(); li.classList.remove('over'); if (dragFrom >= 0 && dragFrom !== i) moveScreen(dragFrom, i); dragFrom = -1; });
-      li.append(main, tools); elList.append(li);
+    elList.append(
+      h('div', { class: 'fixed' + (isSel({ k: 'cover' }) ? ' cur' : '') }, pick({ k: 'cover' }, '★', plain(state.cover.title) || 'Couverture', 'Couverture · obligatoire')),
+      h('div', { class: 'fixed' + (isSel({ k: 'intro' }) ? ' cur' : '') }, pick({ k: 'intro' }, '☰', 'Chapitres de la fiche', 'Écran obligatoire')));
+
+    var nCh = state.chapters.length;
+    state.chapters.forEach(function (c, ci) {
+      var cl = { k: 'chapter', ci: ci }, nS = c.screens.length;
+      nScreens += nS;
+      var hd = h('div', { class: 'chap-h' + (isSel(cl) ? ' cur' : ''), draggable: 'true' },
+        pick(cl, String(ci + 1), plain(c.title) || 'Chapitre sans titre', 'Chapitre · ' + nS + ' écran' + (nS > 1 ? 's' : '') + (+c.readingTime > 0 ? ' · ' + c.readingTime + ' min' : ''), 'chap-pick'),
+        h('span', { class: 'tools' },
+          tb('Monter le chapitre ' + (ci + 1), '↑', function () { moveChapterTo(ci, ci - 1); }, ci === 0),
+          tb('Descendre le chapitre ' + (ci + 1), '↓', function () { moveChapterTo(ci, ci + 2); }, ci === nCh - 1),
+          tb('Dupliquer le chapitre ' + (ci + 1), '⧉', function () { dupChapter(ci); }),
+          tb('Supprimer le chapitre ' + (ci + 1), '🗑', function () { delChapter(ci); })));
+      hd.addEventListener('dragstart', function (e) { drag = { kind: 'chapter', ci: ci }; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'c' + ci); } catch (x) { } });
+      hd.addEventListener('dragend', function () { drag = null; });
+      onDrop(hd, function () { return true; }, function (d) { if (d.kind === 'chapter') moveChapterTo(d.ci, ci); else moveScreenTo(d.ci, d.si, ci, 0); });
+
+      var ol = h('ol', { class: 'chap-list' });
+      c.screens.forEach(function (s, si) {
+        var sl = { k: 'screen', ci: ci, si: si }, num = nScreens - nS + si + 1;
+        var li = h('li', { class: isSel(sl) ? 'cur' : '', draggable: 'true' },
+          pick(sl, String(si + 1), screenLabel(s), T[s.type].label),
+          h('span', { class: 'tools' },
+            tb('Monter l’écran ' + (si + 1) + ' du chapitre ' + (ci + 1), '↑', function () { upScreen(ci, si); }, ci === 0 && si === 0),
+            tb('Descendre l’écran ' + (si + 1) + ' du chapitre ' + (ci + 1), '↓', function () { downScreen(ci, si); }, ci === nCh - 1 && si === nS - 1),
+            tb('Dupliquer l’écran ' + (si + 1) + ' du chapitre ' + (ci + 1), '⧉', function () { dupScreen(ci, si); }),
+            tb('Supprimer l’écran ' + (si + 1) + ' du chapitre ' + (ci + 1), '🗑', function () { delScreen(ci, si); }, false, true)));
+        li.addEventListener('dragstart', function (e) { e.stopPropagation(); drag = { kind: 'screen', ci: ci, si: si }; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 's' + si); } catch (x) { } });
+        li.addEventListener('dragend', function () { drag = null; });
+        onDrop(li, function (d) { return d.kind === 'screen'; }, function (d) { moveScreenTo(d.ci, d.si, ci, si); });
+        ol.append(li);
+      });
+      var dz = h('li', { class: 'dz' + (nS ? '' : ' empty'), text: nS ? '' : 'Aucun écran : glisses-en un ici ou utilise « Ajouter un écran ».' });
+      onDrop(dz, function (d) { return d.kind === 'screen'; }, function (d) { moveScreenTo(d.ci, d.si, ci, nS); });
+      ol.append(dz);
+      elList.append(h('section', { class: 'chap' + (sel.ci === ci ? ' open' : ''), 'aria-label': 'Chapitre ' + (ci + 1) }, hd, ol));
     });
-    $('#count').textContent = state.screens.length + (state.screens.length > 1 ? ' écrans' : ' écran');
-  }
-  function select(i) { sel = Math.max(0, Math.min(i, state.screens.length - 1)); renderForm(); refreshList(); refreshPreview(true); }
-  function moveScreen(from, to) {
-    var s = state.screens.splice(from, 1)[0]; state.screens.splice(to, 0, s);
-    sel = to; renderForm(); refreshList(); refreshPreview(true); save();
-    var b = elList.querySelectorAll('li')[to]; if (b) { var t = b.querySelector('.tools button:not([disabled])'); }
-  }
-  function dup(i) {
-    var c = clone(state.screens[i]); c.id = uid(); state.screens.splice(i + 1, 0, c); select(i + 1); save();
-  }
-  function del(i) {
-    if (!confirm('Supprimer l’écran ' + (i + 1) + ' (« ' + screenLabel(state.screens[i]) + ' ») ?')) return;
-    state.screens.splice(i, 1); select(Math.min(i, state.screens.length - 1)); save();
+    if (nCh) {
+      var end = h('div', { class: 'dz-chap', 'aria-hidden': 'true' });
+      onDrop(end, function (d) { return d.kind === 'chapter'; }, function (d) { moveChapterTo(d.ci, nCh); });
+      elList.append(end);
+    }
+    $('#count').textContent = nCh + ' chapitre' + (nCh > 1 ? 's' : '') + ' · ' + nScreens + ' écran' + (nScreens > 1 ? 's' : '');
   }
 
-  /* ---------- Ajout d'un écran ---------- */
+  /* ---------- Déplacer, dupliquer, supprimer ---------- */
+  // L'élément est inséré juste avant celui qui se trouvait à (tc, ts) avant le déplacement
+  function moveScreenTo(fc, fs, tc, ts) {
+    var s = state.chapters[fc].screens.splice(fs, 1)[0];
+    if (fc === tc && fs < ts) ts--;
+    state.chapters[tc].screens.splice(ts, 0, s);
+    sel = { k: 'screen', ci: tc, si: ts }; refreshAll(); save();
+  }
+  function moveChapterTo(from, to) {
+    var c = state.chapters.splice(from, 1)[0];
+    if (from < to) to--;
+    state.chapters.splice(to, 0, c);
+    sel = { k: 'chapter', ci: to }; refreshAll(); save();
+  }
+  function upScreen(ci, si) {
+    if (si > 0) moveScreenTo(ci, si, ci, si - 1);
+    else if (ci > 0) moveScreenTo(ci, si, ci - 1, state.chapters[ci - 1].screens.length);
+  }
+  function downScreen(ci, si) {
+    var n = state.chapters[ci].screens.length;
+    if (si < n - 1) moveScreenTo(ci, si, ci, si + 2);
+    else if (ci < state.chapters.length - 1) moveScreenTo(ci, si, ci + 1, 0);
+  }
+  function dupScreen(ci, si) {
+    var c = clone(state.chapters[ci].screens[si]); c.id = uid();
+    state.chapters[ci].screens.splice(si + 1, 0, c);
+    sel = { k: 'screen', ci: ci, si: si + 1 }; refreshAll(); save();
+  }
+  function delScreen(ci, si) {
+    if (!confirm('Supprimer l’écran « ' + screenLabel(state.chapters[ci].screens[si]) + ' » ?')) return;
+    state.chapters[ci].screens.splice(si, 1);
+    sel = { k: 'chapter', ci: ci }; refreshAll(); save();
+  }
+  function dupChapter(ci) {
+    var c = clone(state.chapters[ci]); c.id = uid(); c.screens.forEach(function (x) { x.id = uid(); });
+    state.chapters.splice(ci + 1, 0, c);
+    sel = { k: 'chapter', ci: ci + 1 }; refreshAll(); save();
+  }
+  function delChapter(ci) {
+    var c = state.chapters[ci], n = c.screens.length;
+    if (!confirm('Supprimer le chapitre « ' + (plain(c.title) || 'sans titre') + ' »' + (n ? ' et ses ' + n + ' écran' + (n > 1 ? 's' : '') : '') + ' ?')) return;
+    state.chapters.splice(ci, 1);
+    sel = state.chapters.length ? { k: 'chapter', ci: Math.min(ci, state.chapters.length - 1) } : { k: 'intro' };
+    refreshAll(); save();
+  }
+
+  /* ---------- Ajouter un écran ou un chapitre ---------- */
   var dlgAdd = $('#dlg-add');
+  function addScreen(type) {
+    if (!state.chapters.length) state.chapters.push(newChapter('', []));
+    var ci, si;
+    if (sel.k === 'screen') { ci = sel.ci; si = sel.si + 1; }
+    else if (sel.k === 'chapter') { ci = sel.ci; si = state.chapters[ci].screens.length; }
+    else { ci = 0; si = state.chapters[0].screens.length; }
+    state.chapters[ci].screens.splice(si, 0, mk(type));
+    sel = { k: 'screen', ci: ci, si: si }; refreshAll(); save();
+  }
+  function addChapter() {
+    var at = sel.k === 'chapter' || sel.k === 'screen' ? sel.ci + 1 : state.chapters.length;
+    state.chapters.splice(at, 0, newChapter('', []));
+    sel = { k: 'chapter', ci: at }; refreshAll(); save();
+    var f = $('#form input'); if (f) f.focus();
+  }
   (function () {
     var box = $('#add-types');
     ORDER.forEach(function (t) {
       box.append(h('button', { type: 'button', class: 'type', onclick: function () {
-        var s = mk(t); state.screens.splice(sel + 1, 0, s); dlgAdd.close(); select(sel + 1); save();
+        dlgAdd.close(); addScreen(t);
         var f = $('#form input,#form textarea'); if (f) f.focus();
       } }, h('strong', { text: T[t].label }), h('span', { text: T[t].desc })));
     });
   })();
   $('#btn-add').addEventListener('click', function () { dlgAdd.showModal(); });
+  $('#btn-add-chapter').addEventListener('click', addChapter);
 
   /* ---------- Construction du HTML de la fiche (aperçu et export) ---------- */
   function displayName() {
     if (state.meta.name) return state.meta.name;
-    var c = state.screens.filter(function (s) { return s.type === 'cover' && s.title; })[0];
-    return c ? plain(c.title) : 'Fiche métier';
+    return plain(state.cover.title) || 'Fiche métier';
   }
   function iframeTitle() { return state.meta.iframeTitle || ('Fiche métier : ' + displayName()); }
   function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function buildHtml(start) {
-    var data = { format: 'fibresociale-fiche', version: 1, meta: { name: displayName() }, screens: state.screens };
+    var data = { format: 'fibresociale-fiche', version: 2, meta: { name: displayName() }, cover: state.cover, intro: state.intro, chapters: state.chapters };
     var json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     var map = { TITLE: escHtml('Fiche métier – ' + displayName()), CSS: B.css, DATA: json, JS: (start != null ? 'window.FS_START=' + (start | 0) + ';\n' : '') + B.js };
     return B.tpl.replace(/\{\{(TITLE|CSS|DATA|JS)\}\}/g, function (m, k) { return map[k]; });
@@ -617,7 +790,7 @@
   function refreshPreview(now) {
     fit();
     elFrame.setAttribute('title', 'Aperçu de la fiche');
-    elFrame.srcdoc = buildHtml(sel);
+    elFrame.srcdoc = buildHtml(pageOf(sel));
   }
   document.querySelectorAll('[name=mode]').forEach(function (r) {
     r.addEventListener('change', function () { mode = r.value; fit(); });
@@ -643,12 +816,8 @@
   }
   function check() {
     var out = [];
-    function P(lvl, i, m) { out.push({ lvl: lvl, i: i, m: m }); }
-    var scr = state.screens;
-    if (!scr.length) { P('error', null, 'La fiche est vide.'); return out; }
-    if (scr[0].type !== 'cover') P('warn', 0, 'Le premier écran n’est pas une couverture.');
-    scr.forEach(function (s, i) {
-      var n = 'Écran ' + (i + 1) + ' (' + T[s.type].label + ')';
+    function P(lvl, loc, m) { out.push({ lvl: lvl, loc: loc, m: m }); }
+    function checkScreen(s, i, n) {
       if (!plain(s.title) && s.type !== 'cover' && !T[s.type].noTitle) P('warn', i, n + ' : le titre est vide.');
       if (s.type === 'cover' && !plain(s.title)) P('error', i, n + ' : l’intitulé du métier est vide.');
       if ((s.type === 'cover' || s.type === 'textimage' || s.type === 'points' || s.type === 'citation' || s.type === 'puces') && s.image && !s.decorative && !String(s.alt || '').trim()) P('error', i, n + ' : il manque le texte alternatif de l’image.');
@@ -697,6 +866,17 @@
       o.forEach(function (m) { P('warn', i, m); });
       var w = screenWords(s);
       if (w > 120) P('warn', i, n + ' : écran très chargé (' + w + ' mots). Pense à le couper en deux écrans.');
+    }
+    var C = state.chapters;
+    checkScreen(state.cover, { k: 'cover' }, 'Couverture');
+    if (!C.length) P('error', null, 'Il faut au moins un chapitre : utilise « Ajouter un chapitre ».');
+    C.forEach(function (c, ci) {
+      var cl = { k: 'chapter', ci: ci }, cn = 'Chapitre ' + (ci + 1);
+      if (!plain(c.title).trim()) P('warn', cl, cn + ' : le titre du chapitre est vide.');
+      if (!c.screens.length) P('warn', cl, cn + ' : ce chapitre ne contient aucun écran, il n’apparaîtra pas dans le menu de la fiche.');
+      c.screens.forEach(function (s, si) {
+        checkScreen(s, { k: 'screen', ci: ci, si: si }, cn + ', écran ' + (si + 1) + ' (' + T[s.type].label + ')');
+      });
     });
     var size = buildHtml().length;
     if (size > 300 * 1024) P('warn', null, 'Le fichier fait ' + kb(size) + ' : la taille maximale acceptée par Wix n’est pas connue. Remplace les images intégrées par des adresses web.');
@@ -716,7 +896,7 @@
       issues.filter(function (x) { return x.lvl === lvl; }).forEach(function (x) {
         var tag = lvl === 'error' ? 'À corriger' : lvl === 'warn' ? 'À vérifier' : 'Rappel';
         var li = h('li', { class: lvl }, h('span', { class: 'tag', text: tag }), ' ',
-          x.i != null ? h('button', { type: 'button', class: 'link', onclick: function () { dlgExp.close(); select(x.i); } }, x.m) : document.createTextNode(x.m));
+          x.loc ? h('button', { type: 'button', class: 'link', onclick: function () { dlgExp.close(); select(x.loc); } }, x.m) : document.createTextNode(x.m));
         ul.append(li);
       });
     });
@@ -770,8 +950,8 @@
 
   /* ---------- Fichier projet : nouveau, ouvrir, enregistrer, exemple ---------- */
   function load(s, msg) {
-    state = normalize(s); sel = 0; elName.value = state.meta.name;
-    renderForm(); refreshList(); refreshPreview(); save();
+    state = normalize(s); sel = { k: 'cover' }; elName.value = state.meta.name;
+    refreshAll(); save();
     if (msg) elStatus.textContent = msg + (state.skipped ? ' (' + state.skipped + ' écran(s) inconnu(s) ignoré(s).)' : '');
   }
   $('#btn-new').addEventListener('click', function () {
@@ -787,7 +967,7 @@
     rd.onload = function () {
       try {
         var d = JSON.parse(rd.result);
-        if (!d || !Array.isArray(d.screens)) throw new Error('format');
+        if (!d || !(Array.isArray(d.chapters) || Array.isArray(d.screens))) throw new Error('format');
         load(d, 'Fichier « ' + f.name + ' » ouvert.');
       } catch (x) { alert('Ce fichier n’est pas un projet de fiche valide.'); }
     };
@@ -802,7 +982,7 @@
   /* ---------- Démarrage ---------- */
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
-  if (saved && Array.isArray(saved.screens) && saved.screens.length) {
+  if (saved && (Array.isArray(saved.chapters) || (Array.isArray(saved.screens) && saved.screens.length))) {
     load(saved, 'Ton brouillon a été retrouvé dans ce navigateur.');
   } else {
     load(newState(), 'Nouvelle fiche. Tu peux aussi charger la fiche exemple.');
