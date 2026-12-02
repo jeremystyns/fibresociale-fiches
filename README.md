@@ -35,3 +35,7 @@ node build.mjs
 et commiter `runtime/bundle.js`. Règles à ne pas enfreindre dans `runtime/` : jamais `scrollIntoView` (il ferait défiler la page Wix) ; cartes mémo en `display:block; width:100%` ; aucune ressource externe (hors lecteur vidéo).
 
 Les fichiers projet des vraies fiches (`.json`) ne vont pas dans ce dépôt public.
+
+## Skill d'aide à la rédaction
+
+Dans Claude Code, la skill `fiche-metier` (dossier `.claude/skills/fiche-metier/`) génère le fichier projet JSON d'une fiche, à rouvrir avec « Ouvrir… » dans l'éditeur. Pour l'utiliser dans tous vos projets, copiez ce dossier dans `~/.claude/skills/`.

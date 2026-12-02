@@ -169,3 +169,8 @@ Les fichiers projet des vraies fiches ne vont **pas** dans le dépôt public : i
 3. Toutes les interactions fonctionnent au doigt, à la souris et au clavier.
 4. Un clic dans le menu ou sur « Continuer » ne fait jamais bouger la page Wix autour.
 5. Le projet enregistré se rouvre à l'identique dans un autre navigateur.
+
+## Skill « fiche-metier »
+
+- `.claude/skills/fiche-metier/` : skill Claude Code qui produit le fichier projet JSON (version 3) d'une fiche à partir de sources. `SKILL.md` (déroulé), `references/ecrans.md` (catalogue des 17 écrans), `references/redaction.md` (guide éditorial), `scripts/fiche.mjs` (`completer`, `verifier`, `resume`) et `scripts/schema.mjs` (champs ; à garder synchrone avec `editor/editor.js`).
+- Les fiches produites vont dans `fiches-projets/` (ignoré par git : pas de vraie fiche dans le dépôt public).
