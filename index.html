@@ -3,49 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Éditeur de fiches métiers – Fibre Sociale</title>
+<title>Éditeur de fiches métiers</title>
 <link rel="stylesheet" href="editor/editor.css">
 </head>
 <body>
 <a class="skip" href="#form-h">Aller au formulaire</a>
+
 <header class="bar">
-  <h1>Fiches métiers <small>Fibre Sociale</small></h1>
+  <div class="brand"><strong>Fiches métiers</strong><span>Fibre Sociale</span></div>
   <div class="name">
     <label for="meta-name">Nom de la fiche</label>
     <input id="meta-name" type="text" placeholder="Ex. Éducateur·rice de jeunes enfants">
+    <p id="status" class="status" role="status" aria-live="polite"></p>
   </div>
   <div class="actions">
-    <button type="button" class="btn sec" id="btn-new">Nouvelle</button>
-    <button type="button" class="btn sec" id="btn-open">Ouvrir…</button>
-    <button type="button" class="btn sec" id="btn-save">Enregistrer</button>
-    <button type="button" class="btn" id="btn-export">Contrôler et exporter</button>
+    <details class="menu" id="menu-file">
+      <summary class="btn ghost"><span class="ico i-open" aria-hidden="true"></span>Fichier<span class="ico i-chev small" aria-hidden="true"></span></summary>
+      <div class="menu-pop">
+        <button type="button" class="btn ghost" id="btn-new"><span class="ico i-file" aria-hidden="true"></span>Nouvelle fiche</button>
+        <button type="button" class="btn ghost" id="btn-open"><span class="ico i-open" aria-hidden="true"></span>Ouvrir un projet…</button>
+        <button type="button" class="btn ghost" id="btn-save"><span class="ico i-save" aria-hidden="true"></span>Enregistrer le projet</button>
+      </div>
+    </details>
+    <button type="button" class="btn sec" id="btn-prev-toggle" aria-expanded="false" aria-controls="view"><span class="ico i-eye" aria-hidden="true"></span>Aperçu</button>
+    <button type="button" class="btn" id="btn-export"><span class="ico i-export" aria-hidden="true"></span>Contrôler et exporter</button>
   </div>
   <input type="file" id="file-open" accept=".json,application/json" hidden>
 </header>
-<p id="status" class="status" role="status" aria-live="polite"></p>
 
-<div class="grid">
-  <nav class="col list" aria-label="Écrans de la fiche">
-    <div class="col-head"><h2>Plan de la fiche</h2><span id="count" class="muted count"></span></div>
-    <div class="addbtns">
-      <button type="button" class="btn small" id="btn-add">+ Ajouter un écran</button>
-      <button type="button" class="btn sec small" id="btn-add-chapter">+ Ajouter un chapitre</button>
+<div class="main">
+  <nav class="plan" aria-label="Plan de la fiche">
+    <div class="plan-head"><h2>Plan de la fiche</h2><span id="count" class="count"></span></div>
+    <div class="plan-actions">
+      <button type="button" class="btn small" id="btn-add"><span class="ico i-plus" aria-hidden="true"></span>Ajouter un écran</button>
+      <button type="button" class="btn small sec" id="btn-add-chapter"><span class="ico i-plus" aria-hidden="true"></span>Ajouter un chapitre</button>
     </div>
-    <div class="foldbtns"><button type="button" class="link" id="btn-fold">Tout réduire</button><button type="button" class="link" id="btn-unfold">Tout déplier</button></div>
+    <div class="foldbtns" hidden><button type="button" class="link" id="btn-fold">Tout réduire</button><button type="button" class="link" id="btn-unfold">Tout déplier</button></div>
     <div id="screens" class="tree"></div>
   </nav>
-  <main class="col formcol"><div id="form" class="form"></div></main>
-  <section class="col prev" aria-labelledby="prev-h">
-    <div class="col-head"><h2 id="prev-h">Aperçu</h2>
-      <fieldset class="seg"><legend class="sr-only">Vue de l’aperçu</legend>
-        <label><input type="radio" name="mode" value="mobile" checked><span>Mobile</span></label>
-        <label><input type="radio" name="mode" value="desktop"><span>Ordinateur</span></label>
-      </fieldset>
+
+  <div class="center">
+    <main class="work"><div id="form" class="form"></div></main>
+    <nav class="stepper" aria-label="Passer d’un écran à l’autre">
+      <button type="button" class="btn sec" id="step-prev"><span class="ico i-left" aria-hidden="true"></span>Écran précédent</button>
+      <p id="step-count" class="step-count" aria-live="polite"></p>
+      <button type="button" class="btn" id="step-next">Écran suivant<span class="ico i-right" aria-hidden="true"></span></button>
+    </nav>
+  </div>
+
+  <section class="view" id="view" aria-labelledby="prev-h">
+    <div class="view-in">
+      <div class="view-head"><h2 id="prev-h">Aperçu</h2>
+        <fieldset class="seg"><legend class="sr-only">Vue de l’aperçu</legend>
+          <label><input type="radio" name="mode" value="mobile" checked><span>Mobile</span></label>
+          <label><input type="radio" name="mode" value="desktop"><span>Ordinateur</span></label>
+        </fieldset>
+      </div>
+      <div id="preview-pane" class="pane">
+        <div id="frame-fit" class="fit"><iframe id="frame" title="Aperçu de la fiche"></iframe></div>
+      </div>
+      <p class="help frame-info"><span id="fi-mode">Mobile</span> : <span id="fi-w">375</span> × <label class="sr-only" for="fi-h">Hauteur de l’aperçu, en pixels</label><input id="fi-h" class="fi-h" type="number" min="200" max="2000" step="10" inputmode="numeric"> px <span id="fi-scale"></span></p>
     </div>
-    <div id="preview-pane" class="pane">
-      <div id="frame-fit" class="fit"><iframe id="frame" title="Aperçu de la fiche"></iframe></div>
-    </div>
-    <p class="help frame-info"><span id="fi-mode">Mobile</span> : <span id="fi-w">375</span> × <label class="sr-only" for="fi-h">Hauteur de l’aperçu, en pixels</label><input id="fi-h" class="fi-h" type="number" min="200" max="2000" step="10" inputmode="numeric"> px <span id="fi-scale"></span></p>
   </section>
 </div>
 
@@ -61,7 +79,7 @@
   <div id="exp-checks"></div>
   <h3>Exporter</h3>
   <div class="row">
-    <button type="button" class="btn" id="exp-download">Télécharger le fichier HTML</button>
+    <button type="button" class="btn" id="exp-download"><span class="ico i-save" aria-hidden="true"></span>Télécharger le fichier HTML</button>
     <button type="button" class="btn sec" id="exp-copy">Copier le code HTML</button>
   </div>
   <p id="exp-copy-msg" class="help" role="status" aria-live="polite"></p>
@@ -71,5 +89,51 @@
 <script src="runtime/bundle.js"></script>
 <script src="runtime/runtime.js"></script>
 <script src="editor/editor.js"></script>
+<script>
+/* Confort propre à cette proposition : menu « Fichier », tiroir d'aperçu, passage d'un écran au suivant. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* Ici, le plan n'a pas de chapitres repliés : on déplie tout (la navigation « suivant » doit tous les atteindre). */
+  $('btn-unfold').click();
+
+  /* Menu Fichier */
+  var menu = $('menu-file');
+  document.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  menu.addEventListener('click', function (e) { if (e.target.closest('.menu-pop button')) menu.open = false; });
+  menu.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+
+  /* Tiroir d'aperçu : fermé au départ, le choix est mémorisé */
+  var tg = $('btn-prev-toggle'), KEY = 'fs-prop-c-apercu';
+  function showView(on) {
+    document.body.classList.toggle('show-view', on);
+    tg.setAttribute('aria-expanded', String(on));
+    tg.classList.toggle('on', on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) { }
+  }
+  tg.addEventListener('click', function () { showView(!document.body.classList.contains('show-view')); });
+  try { if (localStorage.getItem(KEY) === '1') showView(true); } catch (e) { }
+
+  /* Écran précédent / suivant */
+  var tree = $('screens'), prev = $('step-prev'), next = $('step-next'), cnt = $('step-count');
+  function picks() { return Array.prototype.slice.call(tree.querySelectorAll('.pick')); }
+  function cur(ps) { for (var i = 0; i < ps.length; i++) if (ps[i].getAttribute('aria-current') === 'true') return i; return 0; }
+  function upd() {
+    var ps = picks(), i = cur(ps);
+    prev.disabled = i <= 0; next.disabled = i >= ps.length - 1;
+    cnt.textContent = ps.length ? 'Étape ' + (i + 1) + ' sur ' + ps.length : '';
+  }
+  function go(d) {
+    var ps = picks(), i = cur(ps) + d;
+    if (i < 0 || i >= ps.length) return;
+    ps[i].click();
+    requestAnimationFrame(function () { window.scrollTo(0, 0); var h = $('form-h'); if (h) h.focus({ preventScroll: true }); });
+  }
+  prev.addEventListener('click', function () { go(-1); });
+  next.addEventListener('click', function () { go(1); });
+  new MutationObserver(upd).observe(tree, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current'] });
+  upd();
+})();
+</script>
 </body>
 </html>
