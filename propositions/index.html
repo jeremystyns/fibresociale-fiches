@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trois propositions d’interface – Éditeur de fiches métiers</title>
+<style>
+:root{--ink:#1c1d2b;--muted:#51546a;--rule:#d8dae5;--accent:#4e41ff;--tint:#f3f4f8}
+*{box-sizing:border-box}
+body{margin:0;font:400 1.0625rem/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:#fff}
+main{max-width:1080px;margin:0 auto;padding:48px 24px 80px}
+h1{font-size:2rem;line-height:1.15;letter-spacing:-.015em;margin:0 0 12px}
+h2{font-size:1.5rem;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:1rem;margin:18px 0 4px}
+p{margin:0 0 10px;max-width:70ch}
+.lead{font-size:1.15rem;color:var(--muted)}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.prop{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start;padding:40px 0;border-top:1px solid var(--rule)}
+.prop:first-of-type{margin-top:28px}
+.prop img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:4px}
+.prop .tag{color:var(--muted);margin-bottom:12px}
+.open{display:inline-block;margin-top:12px;padding:10px 18px;border-radius:4px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none}
+.open:hover{background:#3a2de0}
+.sec{margin-left:14px}
+ul{margin:0 0 10px;padding-left:1.2em;max-width:70ch}
+li{margin-bottom:4px}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:.98rem}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{font-weight:700;background:var(--tint)}
+tbody th{background:none;width:20%}
+.note{background:var(--tint);padding:14px 18px;border-radius:4px;margin-top:28px;max-width:none}
+@media (max-width:820px){.prop{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Trois propositions pour l’interface de l’éditeur</h1>
+  <p class="lead">Les trois fonctionnent déjà : on peut y ouvrir la fiche en cours, ajouter des écrans, enregistrer, exporter. Elles partagent le même moteur que l’éditeur actuel, seule l’interface change. La fiche exportée, celle que les jeunes voient dans Wix, ne change pas.</p>
+
+  <h3>Ce que les trois propositions retirent</h3>
+  <p>Le violet partout, les cartes très arrondies, les ombres décalées sous les boutons, les pastilles rondes avec un « ! », les petits symboles Unicode et émojis (↑ ⧉ 🗑 ★ ☰) à la place d’icônes dessinées. Les contours de champs, qui étaient presque invisibles (1,4 sur 3 requis pour l’accessibilité), sont maintenant nets. La police est livrée avec l’outil, sans appel à un service externe.</p>
+
+  <section class="prop" aria-labelledby="ta">
+    <div>
+      <h2 id="ta">A · Livret</h2>
+      <p class="tag">Le sommaire d’un livret de formation</p>
+      <p>Un rail bleu nuit à gauche fait office de sommaire. La ligne choisie s’ouvre en page blanche, sans coupure, sur la zone d’écriture. Les outils (monter, descendre, dupliquer, supprimer) n’apparaissent que sur la ligne choisie, le sommaire reste calme.</p>
+      <h3>Pour qui</h3>
+      <p>Les rédacteurs qui veulent retrouver une application classique, rassurante, avec tout au même endroit.</p>
+      <h3>À savoir</h3>
+      <p>Reste à trois colonnes, donc le plus proche de l’éditeur actuel. Nécessite une largeur d’au moins 1260 px pour tout voir en même temps.</p>
+      <a class="open" href="a.html">Ouvrir la proposition A</a>
+    </div>
+    <a href="a.html"><img src="apercus/a.webp" width="1200" height="750" alt="Proposition A : rail bleu nuit à gauche avec le plan de la fiche, formulaire au centre sur fond blanc, aperçu mobile à droite"></a>
+  </section>
+
+  <section class="prop" aria-labelledby="tb">
+    <div>
+      <h2 id="tb">B · Chemin de fer</h2>
+      <p class="tag">La maquette d’un magazine, page par page</p>
+      <p>Le plan devient une rangée de vignettes, une par écran, regroupées par chapitre sous un filet épais. On voit toute la fiche d’un coup d’œil et on reconnaît sa forme. Angles droits, traits d’encre, bouton d’export jaune du projet. Le plan peut se masquer.</p>
+      <h3>Pour qui</h3>
+      <p>Les rédacteurs qui pensent la fiche comme un parcours à composer et à réordonner, et ceux qui relisent l’ensemble.</p>
+      <h3>À savoir</h3>
+      <p>Le plan occupe environ 240 px de hauteur en haut de page, et défile sur le côté quand il y a beaucoup de chapitres.</p>
+      <a class="open" href="b.html">Ouvrir la proposition B</a>
+    </div>
+    <a href="b.html"><img src="apercus/b.webp" width="1200" height="750" alt="Proposition B : bande sombre en haut, rangée de vignettes de pages groupées par chapitre, formulaire dessous et aperçu mobile à droite"></a>
+  </section>
+
+  <section class="prop" aria-labelledby="tc">
+    <div>
+      <h2 id="tc">C · Pas à pas</h2>
+      <p class="tag">Une seule chose à la fois</p>
+      <p>Un seul chapitre ouvert dans le plan, une grande page d’écriture au centre, et en bas deux boutons « Écran précédent » et « Écran suivant » avec « Étape 5 sur 16 ». L’aperçu est dans un tiroir qu’on ouvre quand on en a besoin ; les actions de fichier sont rangées dans un menu « Fichier ».</p>
+      <h3>Pour qui</h3>
+      <p>Les rédacteurs qui se sentent submergés : l’outil montre le strict nécessaire et mène d’un écran au suivant.</p>
+      <h3>À savoir</h3>
+      <p>L’aperçu est fermé au départ (le choix est mémorisé). Un chapitre ne se replie plus à la main : il s’ouvre tout seul quand on y entre.</p>
+      <a class="open" href="c.html">Ouvrir la proposition C</a>
+      <a class="sec" href="apercus/c2.webp">Voir avec l’aperçu ouvert</a>
+    </div>
+    <a href="c.html"><img src="apercus/c.webp" width="1200" height="750" alt="Proposition C : plan clair à gauche avec un seul chapitre ouvert, grande page d’écriture au centre, boutons Écran précédent et Écran suivant en bas"></a>
+  </section>
+
+  <section aria-labelledby="tt">
+    <h2 id="tt">En un coup d’œil</h2>
+    <table>
+      <thead><tr><th scope="col"></th><th scope="col">A · Livret</th><th scope="col">B · Chemin de fer</th><th scope="col">C · Pas à pas</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Plan de la fiche</th><td>Colonne à gauche, sombre</td><td>Rangée de vignettes en haut</td><td>Colonne à gauche, un chapitre ouvert</td></tr>
+        <tr><th scope="row">Aperçu</th><td>Toujours visible à droite</td><td>Toujours visible à droite</td><td>Dans un tiroir, fermé au départ</td></tr>
+        <tr><th scope="row">Boutons du haut</th><td>4 visibles</td><td>4 visibles</td><td>3 (dont un menu « Fichier »)</td></tr>
+        <tr><th scope="row">Passer à l’écran suivant</th><td>Cliquer dans le plan</td><td>Cliquer une vignette</td><td>Bouton « Écran suivant »</td></tr>
+        <tr><th scope="row">Vue d’ensemble</th><td>Bonne</td><td>Très bonne</td><td>Limitée à un chapitre</td></tr>
+        <tr><th scope="row">Police</th><td>Atkinson Hyperlegible</td><td>Archivo</td><td>Source Sans 3</td></tr>
+        <tr><th scope="row">Formes</th><td>Presque droites (3 px)</td><td>Droites, traits d’encre</td><td>Douces (8 px)</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Les trois sont des mises en page de l’éditeur actuel : les fichiers du dépôt qui font marcher l’outil (<code>editor/editor.js</code>, <code>runtime/</code>) ne sont pas modifiés, et l’éditeur publié sur GitHub Pages non plus. Pour déployer une proposition, il suffit de la mettre à la place de <code>index.html</code>. Il est aussi possible de mélanger : par exemple le plan en vignettes de B avec la page d’écriture de C.</p>
+  </section>
+</main>
+</body>
+</html>

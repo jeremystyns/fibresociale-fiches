@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposition A · Livret – Éditeur de fiches métiers</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="a.css">
+</head>
+<body>
+<a class="skip" href="#form-h">Aller au formulaire</a>
+<div class="shell">
+
+  <aside class="rail">
+    <div class="brand"><strong>Fiches métiers</strong><span>Fibre Sociale</span></div>
+    <nav class="plan" aria-label="Plan de la fiche">
+      <div class="plan-head"><h2>Plan de la fiche</h2><span id="count" class="count"></span></div>
+      <div class="plan-actions">
+        <button type="button" class="btn" id="btn-add"><span class="ico i-plus" aria-hidden="true"></span>Ajouter un écran</button>
+        <button type="button" class="btn sec" id="btn-add-chapter"><span class="ico i-plus" aria-hidden="true"></span>Ajouter un chapitre</button>
+      </div>
+      <div class="foldbtns"><button type="button" class="link" id="btn-fold">Tout réduire</button><button type="button" class="link" id="btn-unfold">Tout déplier</button></div>
+      <div id="screens" class="tree"></div>
+    </nav>
+  </aside>
+
+  <header class="top">
+    <div class="name">
+      <div class="name-head"><label for="meta-name">Nom de la fiche</label><p id="status" class="status" role="status" aria-live="polite"></p></div>
+      <input id="meta-name" type="text" placeholder="Ex. Éducateur·rice de jeunes enfants">
+    </div>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="btn-new"><span class="ico i-file" aria-hidden="true"></span>Nouvelle</button>
+      <button type="button" class="btn ghost" id="btn-open"><span class="ico i-open" aria-hidden="true"></span>Ouvrir</button>
+      <button type="button" class="btn ghost" id="btn-save"><span class="ico i-save" aria-hidden="true"></span>Enregistrer</button>
+      <button type="button" class="btn" id="btn-export"><span class="ico i-export" aria-hidden="true"></span>Contrôler et exporter</button>
+    </div>
+    <input type="file" id="file-open" accept=".json,application/json" hidden>
+  </header>
+
+  <main class="work"><div id="form" class="form"></div></main>
+
+  <section class="view" aria-labelledby="prev-h"><div class="view-in">
+    <div class="view-head"><h2 id="prev-h">Aperçu</h2>
+      <fieldset class="seg"><legend class="sr-only">Vue de l’aperçu</legend>
+        <label><input type="radio" name="mode" value="mobile" checked><span>Mobile</span></label>
+        <label><input type="radio" name="mode" value="desktop"><span>Ordinateur</span></label>
+      </fieldset>
+    </div>
+    <div id="preview-pane" class="pane">
+      <div id="frame-fit" class="fit"><iframe id="frame" title="Aperçu de la fiche"></iframe></div>
+    </div>
+    <p class="help frame-info"><span id="fi-mode">Mobile</span> : <span id="fi-w">375</span> × <label class="sr-only" for="fi-h">Hauteur de l’aperçu, en pixels</label><input id="fi-h" class="fi-h" type="number" min="200" max="2000" step="10" inputmode="numeric"> px <span id="fi-scale"></span></p>
+  </div></section>
+</div>
+
+<dialog id="dlg-add" aria-labelledby="add-h">
+  <h2 id="add-h">Quel type d’écran ajouter ?</h2>
+  <div id="add-types" class="types"></div>
+  <div class="dlg-foot"><button type="button" class="btn sec" data-close>Annuler</button></div>
+</dialog>
+
+<dialog id="dlg-export" aria-labelledby="exp-h">
+  <h2 id="exp-h">Contrôles et export</h2>
+  <p id="exp-summary" class="sum"></p>
+  <div id="exp-checks"></div>
+  <h3>Exporter</h3>
+  <div class="row">
+    <button type="button" class="btn" id="exp-download"><span class="ico i-save" aria-hidden="true"></span>Télécharger le fichier HTML</button>
+    <button type="button" class="btn sec" id="exp-copy">Copier le code HTML</button>
+  </div>
+  <p id="exp-copy-msg" class="help" role="status" aria-live="polite"></p>
+  <div class="dlg-foot"><button type="button" class="btn sec" data-close>Fermer</button></div>
+</dialog>
+
+<script src="../runtime/bundle.js"></script>
+<script src="../runtime/runtime.js"></script>
+<script src="../editor/editor.js"></script>
+</body>
+</html>

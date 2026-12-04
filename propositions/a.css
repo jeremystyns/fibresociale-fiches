@@ -1,0 +1,111 @@
+/* Proposition A · Livret
+   Un sommaire en rail bleu nuit, une page blanche de travail, l'aperçu posé sur une table grise.
+   Formes presque droites (3 px), filets fins, une seule famille de caractères (Atkinson Hyperlegible, conçue pour la lisibilité).
+   Geste signature : la ligne choisie dans le sommaire s'ouvre en page blanche, sans coupure, sur la zone de travail. */
+
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
+
+:root{
+  --ink:#191a30;
+  --rail:#16144f; --rail-2:#c3c0ee; --rail-line:rgba(255,255,255,.2);
+  --desk:#e4e6ee;
+  --top-h:76px;
+}
+
+.shell{display:grid;grid-template-columns:300px minmax(0,1fr) minmax(380px,500px);grid-template-rows:auto 1fr;min-height:100vh}
+
+/* ---- Rail : sommaire ---- */
+.rail{grid-column:1;grid-row:1/3;align-self:start;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;background:var(--rail);color:#fff;padding:22px 0 28px 16px;--focus:#fff}
+.brand{display:flex;flex-direction:column;padding:0 16px 20px 6px;line-height:1.15}
+.brand strong{font-size:1.3rem;font-weight:700;letter-spacing:-.01em}
+.brand span{font-size:.85rem;color:var(--rail-2);margin-top:3px}
+.plan-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 16px 10px 6px}
+.plan-head h2{font-size:.95rem;font-weight:700}
+.plan-head .count{color:var(--rail-2);font-size:.82rem}
+.plan-actions{display:grid;gap:8px;padding:0 16px 10px 0}
+.plan-actions .btn{width:100%;min-height:38px;justify-content:flex-start;padding:0 12px}
+.plan-actions .btn.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.plan-actions .btn.sec:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.foldbtns{padding:2px 16px 0 0}
+.rail .link{color:#d7d5fb}.rail .link:hover{color:#fff}
+
+.tree{gap:16px;margin-top:14px}
+.fixed,.chap-list li,.chap-h{border-radius:var(--r) 0 0 var(--r)}   /* ras du bord droit : la ligne choisie rejoint la page */
+.pick{color:inherit;padding:4px 8px 4px 6px}
+.lbl small{color:var(--rail-2)}
+.chap{border-top:1px solid var(--rail-line);padding-top:8px}
+.chap-h{display:flex;flex-wrap:wrap;align-items:center}
+.chap-h .pick{flex:1 1 100%}
+.chap-h .num{width:26px;height:26px;border:1px solid rgba(255,255,255,.6);border-radius:var(--r);font-size:.82rem}
+.chap-h .lbl strong{font-size:1rem}
+.fixed .num{width:26px;height:26px}
+.chap-list{margin:2px 0 0 16px;gap:0}
+.chap-list .num{width:22px;color:var(--rail-2);font-weight:400}
+.chap-list .lbl strong{font-weight:400;font-size:.95rem}
+.chap.collapsed{padding-bottom:0}
+
+/* La ligne choisie devient la page */
+.fixed.cur,.chap-list li.cur,.chap-h.cur{background:var(--paper);color:var(--ink);--focus:var(--ink)}
+.cur .lbl small,.cur .num{color:var(--muted)}
+.chap-h.cur .num{border-color:var(--ink);color:var(--ink)}
+.chap-list li.cur .lbl strong,.chap-h.cur .lbl strong{font-weight:700}
+
+/* Les outils n'apparaissent que sur la ligne choisie ou au clavier : le sommaire reste calme */
+.fixed .tools{display:none}
+.chap-h .tools,.chap-list li>.tools{width:100%;justify-content:flex-end;padding:0 8px 6px}
+.chap-h:not(.cur):not(:focus-within) .tools,.chap-list li:not(.cur):not(:focus-within)>.tools{display:none}
+.chap-h .tools .fold{margin-right:auto}
+.tools button:hover:not([disabled]){background:rgba(255,255,255,.18)}
+.cur .tools button:hover:not([disabled]){background:var(--tint-2)}
+
+/* Alertes lisibles sur fond sombre comme sur la page */
+.flag.err{color:#ff9e92}.flag.warn{color:#ffd166}
+.cur .flag.err{color:var(--err)}.cur .flag.warn{color:#9a5f00}
+.flag .tip{border:1px solid rgba(255,255,255,.4);right:0}
+.dz.empty{border-color:rgba(255,255,255,.4);color:var(--rail-2);margin-right:16px}
+.dz-chap{display:none}
+
+/* ---- Barre du haut ---- */
+.top{grid-column:2/4;grid-row:1;position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding:10px 28px;min-height:var(--top-h);background:var(--paper);border-bottom:1px solid var(--rule)}
+.name{display:flex;flex-direction:column;flex:1 1 320px;max-width:620px;min-width:240px}
+.name-head{display:flex;align-items:baseline;gap:12px;min-width:0}
+.name label{font-size:.78rem;color:var(--muted);line-height:1.3;flex:none}
+.name .status{font-size:.78rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name input{padding:1px 0 3px;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;font-size:1.2rem;font-weight:700;box-shadow:none;letter-spacing:-.01em}
+.name input:focus{border-bottom:2px solid var(--accent);box-shadow:none;padding-bottom:2px}
+.name input::placeholder{font-weight:400}
+.actions{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto;align-items:center}
+.actions .btn.ghost{padding:0 12px}
+.actions .btn:not(.ghost){margin-left:8px}
+
+/* ---- Page de travail ---- */
+.work{grid-column:2;grid-row:2;min-width:0;padding:34px 44px 90px;background:var(--paper)}
+.form{max-width:700px}
+
+/* ---- Aperçu : posé sur la table ---- */
+.view{grid-column:3;grid-row:2;background:var(--desk);min-width:0}
+.view-in{position:sticky;top:var(--top-h);padding:22px 22px 28px}
+.view-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.view-head h2{font-size:1rem;font-weight:700}
+.pane{display:flex;justify-content:center;overflow:hidden}
+.fit{border:1px solid #9a9fb8;border-radius:var(--r);box-shadow:0 1px 2px rgba(20,20,50,.18),0 10px 28px rgba(20,20,50,.14)}
+
+/* ---- Boîtes de dialogue ---- */
+dialog h2{letter-spacing:-.01em}
+
+/* ---- Adaptation ---- */
+@media (max-width:1260px){
+  .shell{grid-template-columns:280px minmax(0,1fr)}
+  .top{grid-column:2}
+  .view{grid-column:2;grid-row:3}
+  .view-in{position:static}
+  .work{padding:28px 32px 40px}
+}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .rail{grid-column:1;grid-row:auto;position:static;height:auto;max-height:70vh;padding-right:0}
+  .top,.work,.view{grid-column:1;grid-row:auto}
+  .top{position:static;padding:12px 16px}
+  .work{padding:24px 16px 32px}
+}
