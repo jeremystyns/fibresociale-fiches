@@ -165,18 +165,18 @@ fieldset.item>legend{font-weight:700;color:var(--ink);padding:0 6px;font-size:.9
 .foldbtns{display:flex;justify-content:flex-end;gap:14px}
 
 /* Outils d'un élément du plan : le texte généré (↑ ↓ ⧉ 🗑) est remplacé par des icônes dessinées */
-.tools{display:flex;gap:2px}
-.tools button{position:relative;flex:none;width:32px;height:32px;min-width:32px;padding:0;border:0;background:none;border-radius:var(--r);font-size:0;color:inherit}
-.tools button::before{content:"";position:absolute;inset:7px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
-.tools button[aria-label^="Monter"]{--ico:var(--i-up)}
-.tools button[aria-label^="Descendre"]{--ico:var(--i-down)}
-.tools button[aria-label^="Dupliquer"]{--ico:var(--i-copy)}
-.tools button[aria-label^="Supprimer"]{--ico:var(--i-trash)}
-.tools button.fold{--ico:var(--i-chev)}
-.tools button.fold[aria-expanded="false"]::before{transform:rotate(-90deg)}
-.tools button:hover:not([disabled]){background:rgba(127,127,160,.2)}
-.tools button[disabled]{opacity:.3;cursor:default}
-.tools button.danger:hover:not([disabled]){color:var(--err)}
+span.tools{display:flex;gap:2px}
+span.tools button{position:relative;flex:none;width:32px;height:32px;min-width:32px;padding:0;border:0;background:none;border-radius:var(--r);font-size:0;color:inherit}
+span.tools button::before{content:"";position:absolute;inset:7px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+span.tools button[aria-label^="Monter"]{--ico:var(--i-up)}
+span.tools button[aria-label^="Descendre"]{--ico:var(--i-down)}
+span.tools button[aria-label^="Dupliquer"]{--ico:var(--i-copy)}
+span.tools button[aria-label^="Supprimer"]{--ico:var(--i-trash)}
+span.tools button.fold{--ico:var(--i-chev)}
+span.tools button.fold[aria-expanded="false"]::before{transform:rotate(-90deg)}
+span.tools button:hover:not([disabled]){background:rgba(127,127,160,.2)}
+span.tools button[disabled]{opacity:.3;cursor:default}
+span.tools button.danger:hover:not([disabled]){color:var(--err)}
 
 /* Couverture et écran des chapitres : icônes dessinées à la place de ★ et ☰ */
 .fixed .num{font-size:0}
@@ -320,8 +320,8 @@ fieldset.item{background:var(--tint);border-color:transparent}
 .stepper .btn{min-width:176px}
 
 /* ---- Tiroir d'aperçu ---- */
-.view{position:relative;min-width:0;overflow:clip;visibility:hidden;background:var(--tint);border-left:1px solid var(--rule)}
-body.show-view .view{visibility:visible}
+.view{position:relative;min-width:0;overflow:clip;visibility:hidden;background:var(--tint);border-left:0 solid var(--rule)}
+body.show-view .view{visibility:visible;border-left-width:1px}
 .view-in{position:sticky;top:var(--bar-h);width:min(470px,100%);min-width:400px;padding:22px 24px 28px}
 .view-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .view-head h2{font-size:1.05rem;font-weight:700}
