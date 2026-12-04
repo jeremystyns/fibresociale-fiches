@@ -1092,7 +1092,7 @@
       box.append(h('button', { type: 'button', class: 'type', onclick: function () {
         dlgAdd.close(); addScreen(t);
         var f = $('#form input,#form textarea'); if (f) f.focus();
-      } }, h('strong', { text: T[t].label }), h('span', { text: T[t].desc })));
+      }, title: T[t].desc }, h('span', { class: 'tico', 'aria-hidden': 'true' }, h('span', { class: 'ico t-' + t })), h('strong', { text: T[t].label })));
     });
   })();
   $('#btn-add').addEventListener('click', function () { dlgAdd.showModal(); });
