@@ -309,12 +309,12 @@
         var n = (c.screens || []).length;
         if (!n) return '';
         k++;
-        var src = safeImg(c.image), time = +c.readingTime > 0 ? '⏱ ' + (+c.readingTime) + ' min · ' : '';
+        var src = safeImg(c.image), time = +c.readingTime > 0 ? '⏱ ' + (+c.readingTime) + ' min' : '';
         return '<li><button type="button" class="chap" data-c="' + ci + '">' +
           (src ? '<span class="chap-img"><img src="' + esc(src) + '" alt="" loading="lazy"></span>' : '') +
           '<span class="chap-txt"><span class="chap-n">Chapitre ' + k + '</span><span class="chap-t">' + title(c.title) + '</span>' +
           (c.subtitle ? '<span class="chap-s">' + esc(c.subtitle) + '</span>' : '') +
-          '<span class="chap-m">' + time + n + ' écran' + (n > 1 ? 's' : '') + '</span></span></button></li>';
+          (time ? '<span class="chap-m">' + time + '</span>' : '') + '</span></button></li>';
       }).join('') + '</ol>' +
         '<p class="pdf-row"><button type="button" class="btn sm" id="pdf-btn">Télécharger la fiche métier</button></p>';
     },
