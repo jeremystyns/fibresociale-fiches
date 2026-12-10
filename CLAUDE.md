@@ -92,7 +92,7 @@ Source : design system « Fibre Sociale — P10 Orientation » (artifact claude.
 
 ## Écrans types (version 1)
 
-Seules la couverture et l'écran des chapitres sont obligatoires ; aucun autre type d'écran ne l'est. Les limites de mots sont des alertes, pas des blocages.
+Seules la couverture et l'écran des chapitres sont obligatoires ; aucun autre type d'écran ne l'est. Les limites de mots sont des repères : le compteur « 59 / 30 mots » reste affiché, sans message d'avertissement ni alerte à l'export (décision du 10 décembre 2026 : c'est à l'auteur de juger).
 
 | Écran | Champs | Limites indicatives |
 |---|---|---|

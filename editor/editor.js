@@ -409,9 +409,7 @@
     if (desc.length) inp.setAttribute('aria-describedby', desc.join(' '));
     function upd() {
       if (cnt) {
-        var n = words(inp.value), over = n > f.max;
-        cnt.textContent = n + ' / ' + f.max + ' mots' + (over ? ' – un peu long, pense à raccourcir' : '');
-        cnt.classList.toggle('over', over);
+        cnt.textContent = words(inp.value) + ' / ' + f.max + ' mots';
       }
       if (vmsg) {
         var v = inp.value.trim(), e = v && RT.parseEmbed(v);
@@ -657,9 +655,7 @@
     wrap.append(h('label', { id: id + 'l', text: f.label, onclick: function () { ed.focus(); } }), help || '', ed, cnt || '');
     function upd() {
       if (!cnt) return;
-      var n = words(obj[f.k]), over = n > f.max;
-      cnt.textContent = n + ' / ' + f.max + ' mots' + (over ? ' – un peu long, pense à raccourcir' : '');
-      cnt.classList.toggle('over', over);
+      cnt.textContent = words(obj[f.k]) + ' / ' + f.max + ' mots';
     }
     ed.addEventListener('input', function () {
       if (!ed.textContent.trim() && !ed.querySelector('a')) ed.innerHTML = '';
@@ -1150,13 +1146,6 @@
   if (window.ResizeObserver) new ResizeObserver(function () { if (state) fit(); }).observe(elPane);
 
   /* ---------- Contrôles avant export ---------- */
-  function overs(fields, obj, ctx, out) {
-    fields.forEach(function (f) {
-      if ((f.type === 'text' || f.type === 'textarea') && f.max && words(obj[f.k]) > f.max) out.push(ctx + ' : « ' + f.label.replace(/ \(.*/, '') + ' » dépasse ' + f.max + ' mots (' + words(obj[f.k]) + ').');
-      if (f.type === 'list') (obj[f.k] || []).forEach(function (it, i) { overs(f.fields, it, ctx + ' (' + f.itemName.toLowerCase() + ' ' + (i + 1) + ')', out); });
-      if (f.type === 'points') (obj.points || []).forEach(function (it, i) { if (words(it.text) > 30) out.push(ctx + ' (point ' + (i + 1) + ') : dépasse 30 mots (' + words(it.text) + ').'); });
-    });
-  }
   function screenWords(s) {
     var n = 0;
     (function walk(o) {
@@ -1217,8 +1206,6 @@
           for (var j = 0; j < np; j++) if (empty(q[LT[j]])) P('error', i, n + ' : la réponse ' + String.fromCharCode(65 + j) + ' de la question ' + (k + 1) + ' est vide.');
         });
       }
-      var o = []; overs(T[s.type].fields, s, n, o);
-      o.forEach(function (m) { P('warn', i, m); });
     }
     var C = state.chapters;
     checkScreen(state.cover, { k: 'cover' }, 'Couverture');
